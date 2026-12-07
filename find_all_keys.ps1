@@ -191,17 +191,46 @@ public class MultiKeyScan {
 Add-Type -TypeDefinition $cs -Language CSharp
 [MultiKeyScan]::EnableDebug()
 
-# 1) 收集每个账号 message.db 的库头校验靶
+# 1) 收集每个账号 message.db 的库头校验靶（宿主机原版 + Sandboxie-Plus 沙盒多开）
 $wxRoot = Join-Path $env:USERPROFILE 'Documents\WXWork'
+$wxRoots = New-Object 'System.Collections.Generic.List[string]'
+$wxRoots.Add($wxRoot)
+$sandboxBase = 'C:\Sandbox'
+$sandboxIni = Join-Path $env:WINDIR 'Sandboxie.ini'
+if (Test-Path $sandboxIni) {
+    $iniText = Get-Content $sandboxIni -Raw -ErrorAction SilentlyContinue
+    if ($iniText -match '(?mi)^\s*FileRootPath\s*=\s*(.+)$') {
+        $candidate = $Matches[1].Trim().Trim('"')
+        if (Test-Path $candidate) { $sandboxBase = $candidate }
+    }
+}
+if (Test-Path $sandboxBase) {
+    foreach ($userBox in (Get-ChildItem $sandboxBase -Directory -ErrorAction SilentlyContinue)) {
+        foreach ($box in (Get-ChildItem $userBox.FullName -Directory -ErrorAction SilentlyContinue)) {
+            $baseA = Join-Path $box.FullName 'user\current\Documents\WXWork'
+            if (Test-Path $baseA) { $wxRoots.Add($baseA) }
+            $driveUsers = Join-Path $box.FullName 'drive\C\Users'
+            if (Test-Path $driveUsers) {
+                foreach ($prof in (Get-ChildItem $driveUsers -Directory -ErrorAction SilentlyContinue)) {
+                    $baseB = Join-Path $prof.FullName 'Documents\WXWork'
+                    if (Test-Path $baseB) { $wxRoots.Add($baseB) }
+                }
+            }
+        }
+    }
+}
+$wxRoots = @($wxRoots | Select-Object -Unique)
+Write-Output "WXWork 数据根: $($wxRoots.Count) 个 ($($wxRoots -join ' | '))"
 $targets = @()
-foreach ($f in (Get-ChildItem $wxRoot -Filter message.db -Recurse -Depth 3 -ErrorAction SilentlyContinue)) {
+foreach ($root in $wxRoots) {
+foreach ($f in (Get-ChildItem $root -Filter message.db -Recurse -Depth 3 -ErrorAction SilentlyContinue)) {
     if ($f.FullName -match '\\Backup\\') { continue }
     try {
         $fsr = [System.IO.File]::Open($f.FullName, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)
         $h = New-Object byte[] 96
         $fsr.Read($h, 0, 96) | Out-Null
         $fsr.Close()
-        $rel = $f.FullName.Substring($wxRoot.Length).TrimStart('\')
+        $rel = $f.FullName.Substring($root.Length).TrimStart('\')
         $account = ($rel -split '\\')[0]
         $targets += [pscustomobject]@{
             Account = $account
@@ -210,6 +239,7 @@ foreach ($f in (Get-ChildItem $wxRoot -Filter message.db -Recurse -Depth 3 -Erro
             Cipher  = [byte[]]($h[8..15] + $h[24..31])
         }
     } catch {}
+}
 }
 if ($targets.Count -eq 0) { Write-Output 'NO_MESSAGE_DB'; exit 1 }
 

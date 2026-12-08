@@ -484,6 +484,44 @@ body{display:flex;flex-direction:column}
 .oc-det-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#475569}
 .global-hb{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:#475569;
   background:#fff;border:1px solid var(--border);border-radius:999px;padding:4px 11px;white-space:nowrap}
+/* ===================== v4.0 首页直达 + 0 人工全自动工作台 ===================== */
+.scope.oc-card.card-approved{border-left:4px solid #059669 !important;border-color:#6ee7b7;background:#f0fdf4}
+.scope.oc-card.card-ready{border-left:3.5px solid #16a34a !important;border-color:#bbf7d0}
+.oc-pill.st-approved{background:#059669;border-color:#059669;color:#fff;font-weight:700}
+.oc-pill.st-ready{background:#dcfce7;border-color:#4ade80;color:#166534}
+.oc-btn-start{background:#fff !important;border:1px solid #cbd5e1 !important;color:#0f172a !important;font-weight:600}
+.oc-btn-start:hover{border-color:#93c5fd !important;color:#1d4ed8 !important;background:#eff6ff !important}
+.oc-btn-approve{background:#059669 !important;border-color:#059669 !important;color:#fff !important;font-weight:700;
+  box-shadow:0 2px 6px rgba(5,150,105,.25)}
+.oc-btn-approve:hover{background:#047857 !important}
+.newgrp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;
+  border-radius:10px;background:linear-gradient(90deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe}
+.newgrp-title{font-size:12px;font-weight:700;color:#1e40af;white-space:nowrap}
+.newgrp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+  background:#fff;border:1px solid #93c5fd;color:#1e3a8a;font-size:11.5px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;max-width:440px;white-space:nowrap}
+.newgrp-chip.is-dm{border-color:#c4b5fd;color:#5b21b6}
+.newgrp-chip:hover{background:#2563eb;color:#fff;border-color:#2563eb}
+.newgrp-chip.is-dm:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.newgrp-chip:disabled{opacity:.6;cursor:wait}
+.newgrp-chip .ng-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.newgrp-chip .ng-meta{font-size:10.5px;font-weight:500;opacity:.82;flex:none;white-space:nowrap}
+.newgrp-chip b{flex:none;white-space:nowrap}
+.newgrp-refresh{margin-left:auto;font-size:11px;padding:3px 8px;flex:none}
+.arch-box{margin-top:14px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;padding:8px 12px}
+.arch-box>summary{cursor:pointer;font-size:12px;font-weight:600;color:#64748b;list-style:none;
+  display:flex;align-items:center;justify-content:space-between;user-select:none}
+.arch-box>summary::-webkit-details-marker{display:none}
+.arch-box>summary:hover{color:#334155}
+.arch-box[open] .arch-tog::before{content:'▾ '}
+.arch-box:not([open]) .arch-tog::before{content:'▸ '}
+.arch-box .codexgrid{margin-top:10px}
+.oc-adv-tools{display:flex;flex-wrap:wrap;gap:5px;padding-top:6px;border-top:1px dashed #e2e8f0;margin-top:2px}
+.oc-adv-tools .fbtn{font-size:11px;padding:3px 8px}
+.auto-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin:8px 0}
+.auto-chk{display:flex;align-items:center;gap:7px;font-size:12px;color:#1e293b;background:#f8fafc;
+  border:1px solid #e2e8f0;border-radius:8px;padding:7px 10px;cursor:pointer}
+.auto-chk input{margin:0;width:15px;height:15px;accent-color:var(--primary)}
 </style>
 </head>
 <body>
@@ -491,9 +529,9 @@ body{display:flex;flex-direction:column}
   <header class="topbar">
     <div class="brand"><b>企微 AI 工作台</b><span class="sub">本地离线 · 0 上传</span></div>
     <nav class="tabs">
-      <button class="tab on" data-tab="work">导出工作台</button>
-      <button class="tab" data-tab="codex">AI 在办项目 <span id="codexTabCount" class="badge">0</span></button>
-      <button class="tab" data-tab="settings">设置与日志</button>
+      <button class="tab on" data-tab="codex">🚀 商单总控台 <span id="codexTabCount" class="badge">0</span></button>
+      <button class="tab" data-tab="work">📥 手动导出 / 补抓</button>
+      <button class="tab" data-tab="settings">⚙️ 设置与日志</button>
     </nav>
     <div class="topright">
       <button class="acctbtn" id="btnAcctPop">账号在线 ▾</button>
@@ -506,8 +544,8 @@ body{display:flex;flex-direction:column}
   </header>
 
   <main class="viewport">
-    <!-- ======================= Tab 1 导出工作台 ======================= -->
-    <section class="tabpanel active" data-tab="work">
+    <!-- ======================= Tab 2 手动导出 / 补抓 ======================= -->
+    <section class="tabpanel" data-tab="work">
       <div class="workspace">
         <aside class="leftpane">
           <div class="lefthead">
@@ -615,48 +653,30 @@ body{display:flex;flex-direction:column}
       </footer>
     </section>
 
-    <!-- ======================= Tab 2 AI 在办项目（双根目录） ======================= -->
-    <section class="tabpanel" data-tab="codex">
+    <!-- ======================= Tab 1 首页：商单总控台（v4.0 零人工极简） ======================= -->
+    <section class="tabpanel active" data-tab="codex">
       <div class="tabscroll">
-        <div class="card">
-          <h2>AI 在办项目 · 双根目录配置</h2>
-          <p class="desc">两个软件的活目录<b>物理分开、互不混淆</b>：3 秒心跳、000_最新变化.md、客户 ZIP 自动解压、开工/续改口令完全一致，只有落盘根目录不同。同组会话只在一个软件里处理，避免两个 AI 同时改稿。</p>
-          <div class="rootrow">
-            <span class="rootbadge blue">Codex</span>
-            <input type="text" id="codexRoot" placeholder="Codex 根目录">
-            <span class="small" id="codexRootState">检测中…</span>
-            <button class="btn ghost" data-save-root="codex">保存</button>
-            <button class="btn ghost" data-open-root="codex">打开目录</button>
-          </div>
-          <div class="rootrow">
-            <span class="rootbadge purple">反重力</span>
-            <input type="text" id="antigravityRoot" placeholder="反重力 根目录">
-            <span class="small" id="antigravityRootState">检测中…</span>
-            <button class="btn ghost" data-save-root="antigravity">保存</button>
-            <button class="btn ghost" data-open-root="antigravity">打开目录</button>
-          </div>
-          <div class="row" style="margin-top:6px">
-            <button class="btn ghost" id="btnCodexReload">刷新清单</button>
-            <span class="small" id="codexHint">按左侧勾选的导出会话（或当前选中会话）+ 快捷时间范围开启；起始时间之后的新消息自动增量进入目录。停止并移出只停同步，绝不删文件。</span>
-          </div>
-        </div>
-        <div class="filtercaps" id="targetFilter">
+        <div class="filtercaps" id="targetFilter" style="align-items:center;flex-wrap:wrap">
           <button class="cap on" data-filter="all">全部</button>
-          <button class="cap" data-filter="codex">Codex</button>
           <button class="cap" data-filter="antigravity">反重力</button>
+          <button class="cap" data-filter="codex">Codex</button>
           <input type="search" class="codesearch" id="codexSearch"
-                 placeholder="搜索备注 / 群名 / 目录 / 最新消息">
+                 placeholder="搜索备注 / 客户 / 群名 / 最新消息">
           <select class="sortsel" id="codexSort" title="卡片排序方式">
-            <option value="new">新消息优先（默认）</option>
-            <option value="order">接入顺序 #01→#N</option>
+            <option value="order_desc">最新新建优先 #N→#01（默认）</option>
+            <option value="new">待处理与新消息优先</option>
             <option value="active">最新活跃</option>
+            <option value="order">接入顺序 #01→#N</option>
           </select>
-          <span class="global-hb" id="globalHbPill" title="所有 AI 在办项目的后台增量监控心跳（每轮自动静默同步）">
+          <button class="btn ghost mini-btn" id="btnHomeRefresh" title="立即全量检测一次在办单">🔄 刷新</button>
+          <span class="global-hb" id="globalHbPill" title="后台 3 秒全自动增量同步、自动水印护航与发图灭灯">
             <span class="dot liveok" style="width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block"></span>
-            监控心跳 <b id="globalHbTime">—</b>（每 <span id="globalHbIv">3</span> 秒）
+            全自动监控 <b id="globalHbTime">—</b>（<span id="globalHbIv">3</span>s）
           </span>
         </div>
+        <div id="newGroupBar" class="newgrp-bar" style="display:none"></div>
         <div id="codexList" class="codexgrid"></div>
+        <div id="codexArchivedWrap"></div>
       </div>
     </section>
 
@@ -664,7 +684,56 @@ body{display:flex;flex-direction:column}
     <section class="tabpanel" data-tab="settings">
       <div class="tabscroll">
         <div class="card">
-          <h2>① 补扫目录（另存为文件找回）</h2>
+          <h2>⓪ 全自动零人工策略（v4.0）</h2>
+          <p class="desc">把日常重复的「找新群、防串单、滤闲聊、打水印、清红点、归档老单」全部交给后台全自动执行，首页只保留核心开工与续改动作。</p>
+          <div class="auto-grid">
+            <label class="auto-chk"><input type="checkbox" id="autoDiscoverChk" checked> 首页顶部自动发现今日最新派单（≤15人客户群 + 最新客服，1 键接入开工）</label>
+            <label class="auto-chk"><input type="checkbox" id="autoTodayOnlyChk" checked> 一键接入仅展示今天（00:00 至今）最新派单信息</label>
+            <label class="auto-chk"><input type="checkbox" id="autoWatermarkChk" checked> 落盘新图自动备份保险库 + 清元数据 + 打防白嫖水印</label>
+            <label class="auto-chk"><input type="checkbox" id="autoAlignChk" checked> 企微群发出样稿后自动对齐水位并清零红点</label>
+          </div>
+          <div class="row" style="gap:10px;flex-wrap:wrap;margin-top:6px">
+            <label class="small">客户群人数上限：
+              <input type="number" id="autoMaxMembers" min="2" max="50" value="15" style="width:62px;padding:3px 7px;border:1px solid var(--border);border-radius:6px"> 人（自动屏蔽百人/千人派单大群）
+            </label>
+            <label class="small">新群一键接入默认目录：
+              <select id="autoTargetSel" class="sortsel" style="margin-left:4px">
+                <option value="antigravity">反重力</option>
+                <option value="codex">Codex</option>
+              </select>
+            </label>
+            <label class="small">静默自动归档天数：
+              <input type="number" id="autoArchiveDays" min="1" max="90" value="7" style="width:62px;padding:3px 7px;border:1px solid var(--border);border-radius:6px"> 天
+            </label>
+            <button class="btn" id="btnSaveAutoSettings">保存自动化策略</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>① AI 在办项目 · 双根目录配置</h2>
+          <p class="desc">两个软件的活目录<b>物理分开、互不混淆</b>：3 秒心跳、000_最新变化.md、客户 ZIP 自动解压、开工/续改口令完全一致，只有落盘根目录不同。</p>
+          <div class="rootrow">
+            <span class="rootbadge purple">反重力</span>
+            <input type="text" id="antigravityRoot" placeholder="反重力 根目录">
+            <span class="small" id="antigravityRootState">检测中…</span>
+            <button class="btn ghost" data-save-root="antigravity">保存</button>
+            <button class="btn ghost" data-open-root="antigravity">打开目录</button>
+          </div>
+          <div class="rootrow">
+            <span class="rootbadge blue">Codex</span>
+            <input type="text" id="codexRoot" placeholder="Codex 根目录">
+            <span class="small" id="codexRootState">检测中…</span>
+            <button class="btn ghost" data-save-root="codex">保存</button>
+            <button class="btn ghost" data-open-root="codex">打开目录</button>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <button class="btn ghost" id="btnCodexReload">立即全量检测在办清单</button>
+            <span class="small" id="codexHint">停止并移出只停同步，绝不删文件。</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>② 补扫目录（另存为文件找回）</h2>
           <p class="desc">只有当附件在企微 Cache 里未命中时，才会对下面目录做浅层补扫（最多 3 层、自动跳过「企业微信导出」目录自身）。命中要求文件名完全一致、字节数一致；多个同名文件取修改时间最接近该条消息时间的那个，绝不乱抓其它单子的文件。</p>
           <div class="row">
             <input type="text" id="extraDirInput" placeholder="粘贴目录完整路径，例如 D:\我的下载" style="min-width:330px">
@@ -719,8 +788,11 @@ body{display:flex;flex-direction:column}
 </div>
 <div class="modalmask" id="addScopeModal" style="display:none">
   <div class="modalbox">
-    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px">
-      <b id="addScopeTitle">追加会话到项目</b>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px">
+      <div class="row" style="gap:8px;align-items:center;min-width:0">
+        <b id="addScopeTitle">追加会话到项目</b>
+        <span class="small" id="addScopeSyncHint" style="color:#2563eb"></span>
+      </div>
       <button class="fbtn" id="btnAddScopeClose">关闭 ×</button>
     </div>
     <div class="small" style="margin-bottom:8px;color:var(--muted)">
@@ -730,14 +802,15 @@ body{display:flex;flex-direction:column}
       <select id="addScopeCorp" class="sortsel" title="按企业筛选追加会话">
         <option value="">全部企业</option>
       </select>
-      <input type="search" id="addScopeSearch" placeholder="按群名 / 客服名 / 成员名筛选会话…" style="flex:1;min-width:180px;padding:6px 9px;font-size:12px">
-      <select id="addScopeRange" class="sortsel" title="新会话起始时间范围">
-        <option value="7d" selected>近 7 天（默认）</option>
-        <option value="today">今天</option>
+      <input type="search" id="addScopeSearch" placeholder="按群名 / 客户名 / 客服名 / 群备注搜索…" style="flex:1;min-width:180px;padding:6px 9px;font-size:12px">
+      <select id="addScopeRange" class="sortsel" title="新会话起始时间范围（默认拉取今日最新信息）">
+        <option value="today" selected>今天（最新）</option>
         <option value="3d">近 3 天</option>
+        <option value="7d">近 7 天</option>
         <option value="30d">近 30 天</option>
         <option value="all">全部历史</option>
       </select>
+      <button type="button" class="fbtn" id="btnAddScopeRefresh" title="立即从企微同步最新新建群名、群成员与客户名单">🔄 刷新最新</button>
     </div>
     <div id="addScopeList" class="modal-list"><div class="hint">加载会话列表…</div></div>
     <div class="row" style="justify-content:space-between;align-items:center;margin-top:10px;gap:8px">
@@ -784,7 +857,7 @@ const S = { groups:[], corps:[], accounts:[], watched:[], selected:null, syncEna
             lastId:'', liveBusy:false, liveAt:'', searchTimer:null, loadSeq:0,
             exportGroups:new Map(), msgSelByGroup:new Map(), groupInfo:new Map(),
             liveTarget:readLiveTarget(), liveFilter:'all', lastCodexStatus:null,
-            codexSearch:'', codexSort:'new', conflictProject:null,
+            codexSearch:'', codexSort:'order_desc', conflictProject:null,
             addScopeProject:null, addScopePicked:null,
             stageFocusById:new Map(), auditProjectId:null, auditData:null,
             corpFilter:readCorpFilter(), lastMatchTier:new Map(), lastConvSig:'' };
@@ -1054,7 +1127,131 @@ async function codexStatus(fresh=false){
         +' · '+String(info.projects||0)+' 个项目目录 · 每 '+String(d.interval||5)+' 秒检测';
     }
   }
+  if(d.auto_settings && !S._autoSettingsLoaded){
+    S._autoSettingsLoaded=true;
+    const as=d.auto_settings;
+    if($('#autoDiscoverChk')) $('#autoDiscoverChk').checked=as.auto_discover_new_groups!==false;
+    if($('#autoTodayOnlyChk')) $('#autoTodayOnlyChk').checked=as.auto_discover_today_only!==false;
+    if($('#autoMaxMembers')) $('#autoMaxMembers').value=String(as.auto_discover_max_members||15);
+    if($('#autoWatermarkChk')) $('#autoWatermarkChk').checked=as.auto_watermark_on_drop!==false;
+    if($('#autoAlignChk')) $('#autoAlignChk').checked=as.auto_align_on_boss_send!==false;
+    if($('#autoTargetSel')) $('#autoTargetSel').value=as.auto_onboard_default_target||'antigravity';
+    if($('#autoArchiveDays')) $('#autoArchiveDays').value=String(as.auto_archive_days||7);
+  }
+  renderNewGroupBar(d);
   renderCodexList(d);
+}
+function _shortCsLabel(name){
+  const s=String(name||'').replace(/【[^】]*】/g,'').replace(/^(?:3D建模|建模|设计|客服|售后)[-—·\s]+/i,'').trim();
+  return (s||String(name||'')).slice(0,8);
+}
+function renderNewGroupBar(d){
+  const bar=$('#newGroupBar');
+  if(!bar) return;
+  const cands=Array.isArray(d&&d.new_group_candidates)?d.new_group_candidates:[];
+  const maxM=Number((d&&d.auto_settings&&d.auto_settings.auto_discover_max_members)||15);
+  const todayOnly=(d&&d.auto_settings)?(d.auto_settings.auto_discover_today_only!==false):true;
+  const sig=JSON.stringify(cands.map(c=>[
+    c.kind||'group', c.account, c.cid, c.name, c.member_count||0,
+    c.today_messages||c.messages||0, c.last_time||'',
+    c.paired_cs_dm&&c.paired_cs_dm.cid, c.related_project||''
+  ]))+'|m='+maxM+'|t='+(todayOnly?1:0);
+  if(bar.dataset.sig===sig) return;
+  bar.dataset.sig=sig;
+  if(!cands.length){
+    bar.style.display='none';
+    bar.innerHTML='';
+    return;
+  }
+  bar.style.display='flex';
+  const scopeLabel=todayOnly?'今日最新派单':'近期新派单';
+  bar.innerHTML=`<span class="newgrp-title">🆕 ${scopeLabel}（≤${maxM}人客户群 / 客服最新 · 一键接入）：</span>`
+    + cands.slice(0,5).map(c=>{
+      const isDm=c.kind==='dm' || String(c.cid||'').startsWith('S:');
+      const hhmm=String(c.last_time||'').slice(11,16);
+      const tCnt=Number(c.today_messages||c.messages||0);
+      const paired=c.paired_cs_dm||null;
+      const cli=(Array.isArray(c.clients)&&c.clients.length)?c.clients[0]:'';
+      let metaParts=[];
+      if(isDm){
+        metaParts.push(`今日${tCnt}条`);
+        if(hhmm) metaParts.push(hhmm);
+        if(c.related_project) metaParts.push(`关联${c.related_project}`);
+      }else{
+        if(c.member_count) metaParts.push(`${c.member_count}人`);
+        if(cli) metaParts.push(cli.slice(0,8));
+        if(paired && paired.name) metaParts.push(`+🎧${_shortCsLabel(paired.name)}`);
+        if(hhmm) metaParts.push(hhmm);
+      }
+      const tipLines=[
+        (c.corp_name?'['+c.corp_name+'] ':'')+(isDm?'🎧 客服派单私聊：':'👥 客户群：')+c.name+(c.remark?'（备注：'+c.remark+'）':''),
+        isDm
+          ? (`今日 ${tCnt} 条最新消息 · 最新 ${c.last_time||''}`+(c.related_project?`\n提示：该客服也是在办单 ${c.related_project} 的群主`:''))
+          : (`群人数 ${c.member_count||'?'} 人 · 今日 ${tCnt} 条 · 最新 ${c.last_time||''}`
+              +(cli?`\n微信客户：${(c.clients||[]).join('、')}`:'')
+              +(paired?`\n将自动同步并带入今日客服私聊「${paired.name}」（今日${paired.today_messages||0}条，已自动锁私聊防串单）`:'')),
+        '点击按「今日最新」实时同步最新消息、建活目录并复制开工指令',
+      ];
+      return `<button type="button" class="newgrp-chip ${isDm?'is-dm':''}" `
+        + `data-onboard-acc="${esc(c.account)}" data-onboard-cid="${esc(c.cid)}" data-onboard-name="${esc(c.name)}" `
+        + `data-onboard-dm-cid="${esc(paired&&paired.cid||'')}" data-onboard-dm-name="${esc(paired&&paired.name||'')}" `
+        + `title="${esc(tipLines.join('\n'))}">`
+        + `<span class="ng-name">${isDm?'🎧':'👥'} ${esc(c.name)}</span>`
+        + (metaParts.length?`<span class="ng-meta">${esc(metaParts.join(' · '))}</span>`:'')
+        + `<b>⚡ 接入开工</b></button>`;
+    }).join('')
+    + `<button type="button" class="fbtn newgrp-refresh" id="btnRefreshNewGroups" title="立刻同步企微最新群名、人数与今日派单">🔄 刷新</button>`;
+  $$('#newGroupBar .newgrp-chip').forEach(btn=>btn.addEventListener('click',()=>doQuickOnboard(btn)));
+  const rf=$('#btnRefreshNewGroups');
+  if(rf) rf.addEventListener('click', async ()=>{
+    rf.disabled=true; rf.textContent='同步中…';
+    try{
+      const r=await api('/api/codex/discover-new?fresh=1', undefined, 25000);
+      if(S.lastCodexStatus){
+        S.lastCodexStatus.new_group_candidates=r.candidates||[];
+        bar.dataset.sig='';
+        renderNewGroupBar(S.lastCodexStatus);
+      }
+      setMsg(`已刷新今日最新派单（找到 ${(r.candidates||[]).length} 个）`);
+    }catch(e){
+      setMsg('刷新今日派单失败：'+(e.message||String(e)), true);
+    }finally{
+      rf.disabled=false; rf.textContent='🔄 刷新';
+    }
+  });
+}
+async function doQuickOnboard(btn){
+  if(!btn || btn.disabled) return;
+  const acc=btn.dataset.onboardAcc||'', cid=btn.dataset.onboardCid||'', name=btn.dataset.onboardName||'';
+  const dmCid=btn.dataset.onboardDmCid||'', dmName=btn.dataset.onboardDmName||'';
+  if(!acc || !cid) return;
+  btn.disabled=true;
+  setMsg(`正在实时同步最新消息并一键接入「${name}」`+(dmName?`（自动配对今日客服 ${dmName}）`:'')+'…');
+  try{
+    const r=await apiTask('/api/codex/quick-onboard',{
+      account:acc, cid, name,
+      cs_dm_cid:dmCid, cs_dm_name:dmName,
+      range:'today',
+    }, 180000);
+    if(r && r.conflict_other_target && r.project){
+      setMsg(`该群已在「${r.existing_target_label||'另一软件'}」中同步，已为你定位原项目`);
+      await codexStatus(true);
+      return;
+    }
+    const proj=r && r.project;
+    if(proj && proj.folder){
+      const text=fillCodexPrompt(CODEX_START_PROMPT, proj.folder, proj);
+      await writeClipboard(buildReconcileAnchor(null, proj, proj.folder) + text);
+      setMsg(`✅ 已按今日最新信息接入「${proj.alias_note||proj.name}」`+(dmName?'（含今日客服私聊且已自动锁防串单）':'')+'，【开工指令】已复制到剪贴板，去反重力直接 Ctrl+V 即可！');
+    }else{
+      setMsg('✅ 新商单已接入');
+    }
+    await codexStatus(true);
+  }catch(e){
+    setMsg('接入失败：'+(e.message||String(e)), true);
+  }finally{
+    btn.disabled=false;
+  }
 }
 const CODEX_START_PROMPT = `【开工指令 · 一窗一单硬隔离】
 仅锁 <项目路径>（仅读 <聊天记录路径>、<状态看板路径>、000_分期进度.md、000_改稿决策账.md 与本目录附件，成品放 <交付目录>，禁碰兄弟单；[客户·微信] 唯一拍板，[客服·群主] 仅派单，[本人] 不误判）。
@@ -1243,7 +1440,7 @@ function renderCodexList(d){
   if(!box) return;
   const all=d.projects||[];
   const q=String(S.codexSearch||'').trim().toLowerCase();
-  const mode=S.codexSort||'new';
+  const mode=S.codexSort||'order_desc';
   const filterKey=String(S.liveFilter||'all');
   // v2.9.2 零无效重绘 Diff：若项目内容指纹 + 筛选/搜索/排序全未变化，仅就地更新心跳时间文字，0 DOM 重建且菜单绝不弹关
   const baseFp=d.projects_fp || JSON.stringify(all.map(p=>[
@@ -1261,17 +1458,20 @@ function renderCodexList(d){
   const ivStr=String(d.interval||3);
   const gHb=$('#globalHbTime'); if(gHb && gHb.textContent!==hbStr) gHb.textContent=hbStr;
   const gIv=$('#globalHbIv'); if(gIv && gIv.textContent!==ivStr) gIv.textContent=ivStr;
-  const renderSig=`${baseFp}|f=${filterKey}|q=${q}|m=${mode}|iv=${ivStr}|v=32`;
+  const renderSig=`${baseFp}|f=${filterKey}|q=${q}|m=${mode}|iv=${ivStr}|v=40`;
   if(box.dataset.renderSig===renderSig && box.children.length>0){
     return;
   }
-  // 即使内容真的变化需要重绘，也记住当前已展开的「··· 更多」菜单和「▸ 详情」抽屉，杜绝误弹关
+  const archWrap=$('#codexArchivedWrap');
+  const prevArchEl=archWrap && archWrap.querySelector('details.arch-box');
+  const archWasOpen=!!(prevArchEl && prevArchEl.open);
+  // 记住已展开的菜单与详情抽屉，杜绝 6 秒轮询误弹关
   const openMenuIds=[];
-  $$('#codexList details.moremenu[open]').forEach(dt=>{
+  $$('#codexList details.moremenu[open], #codexArchivedWrap details.moremenu[open]').forEach(dt=>{
     if(dt.dataset&&dt.dataset.menuId) openMenuIds.push(dt.dataset.menuId);
   });
   const openDetailIds=[];
-  $$('#codexList details.carddetail[open]').forEach(dt=>{
+  $$('#codexList details.carddetail[open], #codexArchivedWrap details.carddetail[open]').forEach(dt=>{
     if(dt.dataset&&dt.dataset.detailId) openDetailIds.push(dt.dataset.detailId);
   });
   const unsentOf=p=>Math.max(0,((p.stats&&p.stats.messages)||0)-(p.last_sent_count||0));
@@ -1286,17 +1486,30 @@ function renderCodexList(d){
     return [p.alias_note,p.name,p.folder,p.latest_preview,p.main_group,names,roleNames,p.current_stage,p.stage_status]
       .join(' ').toLowerCase().includes(q);
   });
-  // 三种排序：新消息优先（默认）/ 接入顺序 #01→#N / 最新活跃
+  // v4.0 排序：按真实待办紧急度优先（定稿 > 待补真需求 > 待发样稿 > 未同步AI > 最新消息）
+  const priOf=p=>{
+    const us=String(p.unified_state||'');
+    if(us==='client_approved') return 5;
+    if(us==='need_fix') return 4;
+    if(us==='ready_to_send') return 3;
+    if(us==='unsent_ai' || unsentOf(p)>0) return 2;
+    if(us==='wait_info' || us==='half_sent') return 1;
+    return 0;
+  };
   const items=filtered.slice().sort((a,b)=>{
+    if(mode==='order_desc')
+      return (Number(b.order_no)||0)-(Number(a.order_no)||0);
     if(mode==='order')
       return (Number(a.order_no)||9999)-(Number(b.order_no)||9999);
     if(mode==='active')
       return String(b.last_update||'').localeCompare(String(a.last_update||''));
-    const ua=unsentOf(a)>0?1:0, ub=unsentOf(b)>0?1:0;
-    if(ua!==ub) return ub-ua;
+    const pa=priOf(a), pb=priOf(b);
+    if(pa!==pb) return pb-pa;
     return (Number(b.latest_msg_ts)||0)-(Number(a.latest_msg_ts)||0);
   });
-  box.innerHTML = items.length ? items.map(p=>{
+  const activeItems=q ? items : items.filter(p=>!p.archived);
+  const archivedItems=q ? [] : items.filter(p=>!!p.archived);
+  const renderCard=p=>{
     const unsent=unsentOf(p);
     // 兜底：即使后端字段缺失/页面是旧缓存数据，也从 scope 直接推断私聊锁定状态
     const sc=p.scope||{};
@@ -1416,68 +1629,71 @@ function renderCodexList(d){
     const vaultDesc=`${vaultParts.join('+')}${vt.stage?' · '+vt.stage:''}`;
     const replyCnt=Number(p.draft_reply_count)||0;
 
-    // ① 唯一互斥主状态灯（按真实行动优先级，绝不再出现“已定稿”与“成品落后”同时打架）
-    const behindCnt=Number(fr.uncovered_count)||(Array.isArray(fr.uncovered_items)?fr.uncovered_items.length:0);
+    // ① 唯一互斥主状态灯（v4.0 由后端 unified_state 唯一权威驱动，绝不打架）
+    const uState=String(p.unified_state||'');
+    const behindCnt=Number(p.real_gap_count!=null?p.real_gap_count:fr.uncovered_count)||0;
     const behindImg=Number(fr.uncovered_images)||0;
+    const isClientApproved=!!p.client_approved || uState==='client_approved';
+    const isNeedFix=(uState==='need_fix') || (!uState && frState==='behind' && behindCnt>0);
     let statusHtml='';
     let cardAccent='';
-    if(p.account_sync_paused){
-      statusHtml=`<span class="oc-pill st-paused" title="所属企业后台同步已暂停">⏸ 同步已暂停</span>`
+    if(uState==='paused' || p.account_sync_paused){
+      statusHtml=`<span class="oc-pill st-paused" title="所属企业后台同步已暂停">⏸ 同步暂停</span>`
         + `<button type="button" class="fbtn" data-act="resume-account-sync" data-id="${esc(p.id)}" data-accounts="${esc((p.paused_accounts||[]).join(','))}">恢复</button>`;
-    }else if(frState==='behind'){
-      const bTxt=behindCnt>0?`🟠 新增 ${behindCnt} 条待补齐${behindImg?` (${behindImg}图)`:''}`:'🟠 有新要求待补齐';
+    }else if(isClientApproved && vaultReady){
+      statusHtml=`<span class="oc-pill st-approved" title="检测到客户已确认定稿，且保险库已锁好无水印终稿，点下方绿色按钮一键秒发">🔓 客户已定稿 · 可秒发</span>`;
+      cardAccent='card-approved';
+    }else if(isNeedFix){
+      const bTxt=behindCnt>0?`🟠 新增 ${behindCnt} 条真需求${behindImg?` (${behindImg}图)`:''}`:'🟠 有新需求待补齐';
       statusHtml=`<span class="oc-pill st-behind" title="${esc(frTip)}">${esc(bTxt)}</span>`;
       cardAccent='card-urgent';
-    }else if(isWaitingInfo){
+    }else if(uState==='wait_info' || isWaitingInfo){
       const wTxt=`💬 等客户补条件${Number(rg.missing_count)?` (缺${Number(rg.missing_count)}项)`:''}`;
       statusHtml=`<span class="oc-pill st-waitinfo" title="${esc('等待客户答复必要条件'+rgMissTxt)}">${esc(wTxt)}</span>`;
-    }else if(frState==='half_sent'){
-      statusHtml=`<span class="oc-pill st-half" title="${esc(frTip)}">🟡 半套图待补齐</span>`;
+    }else if(uState==='ready_to_send'){
+      statusHtml=`<span class="oc-pill st-ready" title="新样稿已落地且尚未发进企微群，发群后 3 秒自动灭灯">🟢 新样稿待发群</span>`;
+      cardAccent='card-ready';
+    }else if(uState==='half_sent' || frState==='half_sent'){
+      statusHtml=`<span class="oc-pill st-half" title="${esc(frTip)}">🟡 客户连发中</span>`;
+    }else if(uState==='unsent_ai' || (!uState && unsent>0)){
+      statusHtml=`<button type="button" class="oc-pill st-unsent" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${Number(p.stats&&p.stats.messages)||0}" title="点击清零红点（发样稿进企微群也会自动清零）">🔴 ${unsent} 条未同步</button>`;
       cardAccent='card-urgent';
-    }else if(unsent>0){
-      statusHtml=`<button type="button" class="oc-pill st-unsent" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${Number(p.stats&&p.stats.messages)||0}" title="点击标记已同步给 AI，一键清零红点">🔴 ${unsent} 条未同步 AI</button>`;
-      cardAccent='card-urgent';
-    }else if(vaultReady){
-      statusHtml=`<span class="oc-pill st-vault" title="无水印终稿已隔离锁在 交付给客户/_原图无水印_定稿后发/${esc(vt.stage||'')}，客户定稿后点下方「🔓 解锁终稿」秒发">🔒 终稿已锁库 (${esc(vaultDesc)})</span>`;
+    }else if(uState==='vault_ready' || vaultReady){
+      statusHtml=`<span class="oc-pill st-vault" title="无水印终稿已锁库（${esc(vaultDesc)}），定稿后点下方解锁">🔒 终稿已锁库</span>`;
       cardAccent='card-vault';
-    }else if(frState==='fresh'){
-      statusHtml=`<span class="oc-pill st-fresh" title="${esc(frTip||'当前成品已覆盖最新客户消息')}">✅ 已是最新</span>`;
+    }else if(uState==='fresh' || frState==='fresh'){
+      statusHtml=`<span class="oc-pill st-fresh" title="${esc(frTip||'成品已覆盖最新客户真需求')}">✅ 已对齐</span>`;
     }else{
-      statusHtml=`<span class="oc-pill" title="${esc(p.status==='running'?'实时增量监控中':'同步已停止')}">${esc(p.status==='running'?'实时监控中':'已停止')}</span>`;
+      statusHtml=`<span class="oc-pill" title="已接入活目录，点下方「🚀 开工指令」即可开工">待开工</span>`;
     }
 
-    // ② 紧凑内联异常提示（缺附件 / 杂单 / 模糊图 / 报错全部收敛进第 2 行右侧，绝不再堆 4 整行黄框）
+    // ② 紧凑内联异常提示（只报真正需人注意的异常；闲聊/已发图全由后台自动消解）
     const alertChips=[];
     if(missingCnt>0){
-      alertChips.push(`<span class="oc-achip" title="${esc('含 '+missingCnt+' 个未下载附件'+missingSampleTxt+'，请先在企微点开合并转发卡片/原图，3 秒自动补齐')}">⚠️ 缺${missingCnt}附件</span>`);
+      alertChips.push(`<span class="oc-achip" title="${esc('含 '+missingCnt+' 个未下载附件'+missingSampleTxt+'，请在企微点开卡片/原图，3 秒自动补齐')}">⚠️ 缺${missingCnt}附件</span>`);
     }
     const junkCnt=Number(p.dm_junk&&p.dm_junk.junk_count)||0;
     if(junkCnt>0){
-      alertChips.push(`<button type="button" class="oc-achip-btn" data-act="purify-dm" data-mode="window" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}" title="${esc('客服私聊混入 '+junkCnt+' 条无关旧单，点击一键净化（旧附件安全归档，绝不误删）')}">🧹 净化${junkCnt}条杂单</button>`);
+      alertChips.push(`<button type="button" class="oc-achip-btn" data-act="purify-dm" data-mode="window" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}" title="${esc('私聊混入 '+junkCnt+' 条无关旧单，一键归档净化')}">🧹 净化${junkCnt}条杂单</button>`);
     }
     if(blurry>0){
       alertChips.push(`<span class="oc-achip" title="含 ${blurry} 张模糊缩略图，企微点开大图自动升级">⚠️ ${blurry}图模糊</span>`);
-    }
-    if(p.sync_pending){
-      alertChips.push(`<span class="oc-achip" title="上次同步待重试，下一轮自动补跑">⚠️ 待重试</span>`);
     }
     if(p.last_error){
       alertChips.push(`<span class="oc-achip err" title="${esc(p.last_error)}">❌ 同步异常</span>`);
     }
     const alertsHtml=alertChips.length?`<div class="oc-alerts">${alertChips.join('')}</div>`:'';
 
-    // ③ 智能主操作按钮（所有动作归一到第 3 行，永远只高亮最该点的 1 个）
-    const hasStarted=!!(frState!=='none' || Number(p.last_sent_count)>0 || vaultReady || (qs&&qs.verdict));
-    let primaryBtnHtml='';
-    if(frState==='behind'){
-      primaryBtnHtml=`<button class="btn oc-btn-warn" data-act="copy-gap" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="精准只补齐客户新增的这几条要求，不推翻已做好的部分">📋 补齐${behindCnt||''}条缺口口令</button>`;
-    }else if(!hasStarted){
-      primaryBtnHtml=`<button class="btn oc-btn-primary" data-act="copy-start" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">🚀 复制开工指令</button>`;
-    }else{
-      primaryBtnHtml=`<button class="btn oc-btn-primary" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📋 复制续改口令</button>`;
-    }
+    // ③ 首页固定常驻双指令按钮（🚀 开工指令 + 📋 续改/补齐指令 永远留在明面！）
+    const startBtnHtml=`<button class="btn oc-btn-start" data-act="copy-start" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="复制完整建档+出初稿开工指令（自动同步最新消息）">🚀 开工指令</button>`;
+    const resumeBtnHtml=isNeedFix
+      ? `<button class="btn oc-btn-warn" data-act="copy-gap" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="只补齐客户新增的 ${behindCnt} 条真需求，不推翻已合格部分">📋 补齐${behindCnt||''}条指令</button>`
+      : `<button class="btn oc-btn-primary" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="复制续改口令（自动同步最新消息）">📋 续改指令</button>`;
+    const unlockBtnHtml=vaultReady
+      ? `<button type="button" class="btn ${isClientApproved?'oc-btn-approve':'oc-btn-vault'}" data-act="unlock-final" data-id="${esc(p.id)}" data-stage="${esc(vt.stage||'')}" data-name="${esc(p.alias_note||p.name)}" data-desc="${esc(vaultDesc)}" title="释放保险库无水印终稿（${esc(vaultDesc)}）、打开目录并自动复制发货话术">${isClientApproved?'🔓 定稿·秒发终稿':'🔓 解锁终稿'}</button>`
+      : '';
 
-    // ④ 底部 1 行精简元信息（路径尾段 + 质检摘要 + 条数 + 时间）
+    // ④ 底部 1 行精简元信息 + 可折叠详情与高级手工工具
     const rawFolder=String(p.folder||'');
     const folderSegs=rawFolder.replace(/\//g,'\\').split('\\').filter(Boolean);
     const shortFolder=folderSegs.length>=2?('…\\'+folderSegs.slice(-2).join('\\')):rawFolder;
@@ -1498,14 +1714,14 @@ function renderCodexList(d){
     const clientInline=cliText?`<span class="oc-client" title="外部微信客户：${esc(mrClients.join('、'))}">· ${esc(cliText)}</span>`:'';
 
     return `
-    <div class="scope oc-card ${cardAccent}">
+    <div class="scope oc-card ${cardAccent}" data-proj-card="${esc(p.id)}">
       <div class="oc-r1">
         <div class="oc-id">
           <span class="oc-tgt ${p.target==='antigravity'?'purple':'blue'}">${p.target==='antigravity'?'反重力':'Codex'}</span>
           <span class="orderbadge">#${String(p.order_no||0).padStart(2,'0')}</span>
           <span class="oc-name" title="${esc(titleTip)}">${esc(titleMain)}</span>
           ${clientInline}
-          <button class="oc-edit" data-act="rename-note" data-id="${esc(p.id)}" data-note="${esc(p.alias_note||'')}" title="修改人话备注名（不改文件夹路径）">✏️</button>
+          <button class="oc-edit" data-act="rename-note" data-id="${esc(p.id)}" data-note="${esc(p.alias_note||'')}" title="修改备注名">✏️</button>
         </div>
         <div class="oc-st">${statusHtml}</div>
       </div>
@@ -1514,25 +1730,18 @@ function renderCodexList(d){
         ${alertsHtml}
       </div>
       <div class="oc-r3">
-        ${primaryBtnHtml}
-        ${replyCnt>0?`<button type="button" class="btn ghost" data-act="copy-draft-reply" data-id="${esc(p.id)}" title="一键复制 AI 最新生成的 0 豆包味发群短气泡（共 ${replyCnt} 条）">💬 复制话术(${replyCnt})</button>`:''}
-        ${vaultReady?`<button type="button" class="btn oc-btn-vault" data-act="unlock-final" data-id="${esc(p.id)}" data-stage="${esc(vt.stage||'')}" data-name="${esc(p.alias_note||p.name)}" data-desc="${esc(vaultDesc)}" title="客户确认定稿后，一键释放保险库无水印终稿（${esc(vaultDesc)}）并打开目录">🔓 解锁终稿</button>`:''}
+        ${startBtnHtml}
+        ${resumeBtnHtml}
+        ${replyCnt>0?`<button type="button" class="btn ghost" data-act="copy-draft-reply" data-id="${esc(p.id)}" title="复制 AI 生成的发群短气泡（共 ${replyCnt} 条）">💬 话术(${replyCnt})</button>`:''}
+        ${unlockBtnHtml}
         <div class="oc-r3-right">
-          <button class="btn ghost" data-act="open" data-id="${esc(p.id)}">打开目录</button>
+          <button class="btn ghost" data-act="open" data-id="${esc(p.id)}" title="打开本地项目文件夹">📂 目录</button>
           <details class="moremenu" data-menu-id="${esc(p.id)}">
-            <summary class="btn ghost">··· 更多</summary>
+            <summary class="btn ghost" title="更多操作">···</summary>
             <div class="morepop">
-              ${frState==='behind'||!hasStarted?`<button class="moreitem" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📋 复制续改口令</button>`:''}
-              ${hasStarted?`<button class="moreitem" data-act="copy-start" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">🚀 复制开工指令</button>`:''}
-              <button class="moreitem" data-act="refresh" data-id="${esc(p.id)}">🔄 立即增量刷新</button>
-              ${unsent>0?`<button class="moreitem" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${msgCnt}">🔕 清零未发红点 (${unsent}条)</button>`:''}
-              <button class="moreitem" data-act="mark-delivered" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">✅ 标记成品已是最新</button>
-              <button class="moreitem" data-act="watermark-preview" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">💧 生成初稿水印版</button>
-              <button class="moreitem" data-act="audit-delivery" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🛡️ 交付安检 / 打包</button>
-              <button class="moreitem" data-act="copy" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📂 复制目录路径</button>
-              <button class="moreitem" data-act="add-scope" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">+ 追加会话</button>
-              ${(hasGroup&&hasDm)?`<button class="moreitem" data-act="purify-dm" data-mode="window" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🧹 净化私聊杂单（留建群前后）</button><button class="moreitem" data-act="purify-dm" data-mode="group_only" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🎯 仅保留纯客户群记录</button>`:''}
+              <button class="moreitem" data-act="add-scope" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">+ 追加群/私聊</button>
               <button class="moreitem" data-act="transfer" data-id="${esc(p.id)}" data-target="${other}" data-name="${esc(p.name)}">${otherLabel}</button>
+              <button class="moreitem" data-act="expand-detail" data-id="${esc(p.id)}">🛠️ 详情与高级工具</button>
               <button class="moreitem danger" data-act="stop" data-id="${esc(p.id)}">停止并移出</button>
             </div>
           </details>
@@ -1552,30 +1761,56 @@ function renderCodexList(d){
           ${isWaitingInfo?`<div class="oc-det-row"><span class="locktag" style="margin:0;background:#fef3c7;border-color:#f59e0b;color:#92400e">💬 等客户答复必要条件${esc(rgMissTxt)}</span></div>`:''}
           <div class="mono small" style="word-break:break-all">${esc(rawFolder)}</div>
           <div class="small">最后更新 ${esc(p.last_update||'—')} · 本轮新增 ${p.last_added?p.last_added.messages:0} 条 / ${p.last_added?p.last_added.attachments:0} 附件${p.stats&&p.stats.deduplicated?' · 去重 '+p.stats.deduplicated:''}${p.last_error?' · <span style="color:#b91c1c">'+esc(p.last_error)+'</span>':''}</div>
+          <div class="oc-adv-tools">
+            <button type="button" class="fbtn" data-act="refresh" data-id="${esc(p.id)}">🔄 立即刷新</button>
+            ${isNeedFix?`<button type="button" class="fbtn" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📋 常规续改口令</button>`:''}
+            <button type="button" class="fbtn" data-act="mark-delivered" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">✅ 标为最新</button>
+            ${unsent>0?`<button type="button" class="fbtn" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${msgCnt}">🔕 清红点(${unsent})</button>`:''}
+            <button type="button" class="fbtn" data-act="watermark-preview" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">💧 手动水印</button>
+            <button type="button" class="fbtn" data-act="audit-delivery" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🛡️ 交付安检/打包</button>
+            <button type="button" class="fbtn" data-act="copy" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📂 复制路径</button>
+            ${(hasGroup&&hasDm)?`<button type="button" class="fbtn" data-act="purify-dm" data-mode="window" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🧹 净化杂单</button><button type="button" class="fbtn" data-act="purify-dm" data-mode="group_only" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">🎯 仅留纯客户群</button>`:''}
+          </div>
         </div>
       </details>
-    </div>`;}).join('')
-    : '<div class="hint" style="margin-top:10px">当前没有实时在办项目。选好会话与时间范围后点「同步到 Codex / 反重力」。</div>';
+    </div>`;
+  };
+  box.innerHTML = activeItems.length
+    ? activeItems.map(renderCard).join('')
+    : (archivedItems.length
+        ? '<div class="hint" style="margin-top:10px">当前无待处理活跃商单，历史静默单已自动收纳在下方归档区。</div>'
+        : '<div class="hint" style="margin-top:10px">暂无在办商单。在上方「🆕 发现新客户群」一键接入，或去「手动导出 / 补抓」开启。</div>');
+  if(archWrap){
+    const archDays=Number((d.auto_settings&&d.auto_settings.auto_archive_days)||7);
+    archWrap.innerHTML = archivedItems.length
+      ? `<details class="arch-box" ${archWasOpen?'open':''}><summary><span class="arch-tog">📦 已归档 / 静默单（${archivedItems.length} 单 · 超过 ${archDays} 天无新消息自动收纳，有新消息自动弹回顶部）</span></summary><div class="codexgrid">${archivedItems.map(renderCard).join('')}</div></details>`
+      : '';
+  }
   box.dataset.renderSig=renderSig;
+  const scopeRoot=[box, archWrap].filter(Boolean);
   if(openMenuIds.length){
     openMenuIds.forEach(mid=>{
-      const dt=box.querySelector(`details.moremenu[data-menu-id="${CSS.escape(mid)}"]`);
-      if(dt) dt.open=true;
+      scopeRoot.forEach(r=>{
+        const dt=r.querySelector(`details.moremenu[data-menu-id="${CSS.escape(mid)}"]`);
+        if(dt) dt.open=true;
+      });
     });
   }
   if(openDetailIds.length){
     openDetailIds.forEach(did=>{
-      const dt=box.querySelector(`details.carddetail[data-detail-id="${CSS.escape(did)}"]`);
-      if(dt) dt.open=true;
+      scopeRoot.forEach(r=>{
+        const dt=r.querySelector(`details.carddetail[data-detail-id="${CSS.escape(did)}"]`);
+        if(dt) dt.open=true;
+      });
     });
   }
-  $$('#codexList button[data-act]').forEach(b=>b.addEventListener('click',()=>{
+  $$('#codexList button[data-act], #codexArchivedWrap button[data-act]').forEach(b=>b.addEventListener('click',()=>{
     const menu=b.closest && b.closest('details.moremenu');
     if(menu) menu.open=false;
     codexAction(b);
   }));
-  $$('#codexList details.moremenu').forEach(dt=>dt.addEventListener('toggle',()=>{
-    if(dt.open) $$('#codexList details.moremenu').forEach(o=>{ if(o!==dt) o.open=false; });
+  $$('#codexList details.moremenu, #codexArchivedWrap details.moremenu').forEach(dt=>dt.addEventListener('toggle',()=>{
+    if(dt.open) $$('#codexList details.moremenu, #codexArchivedWrap details.moremenu').forEach(o=>{ if(o!==dt) o.open=false; });
   }));
 }
 function closeDeliveryAuditModal(){
@@ -1714,18 +1949,26 @@ async function codexAction(btn){
       setMsg(`已生成 ${r.count} 张防白嫖水印样稿 -> 交付给客户/${r.out_subdir}/（原图零改动）`);
       await codexStatus(true); return;
     }
+    if(act==='expand-detail'){
+      const dt=document.querySelector(`details.carddetail[data-detail-id="${CSS.escape(id)}"]`);
+      if(dt){ dt.open=true; dt.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+      return;
+    }
     if(act==='unlock-final'){
       const pName=btn.dataset.name||'本单';
       const stg=btn.dataset.stage||'';
       const desc=btn.dataset.desc||'终稿文件';
       const okUnlock=confirm(
         `确认客户已满意定稿，现在解锁【${pName}】的保险库终稿（${desc}）吗？\n\n`
-        + `将安全复制到 交付给客户/${stg?stg+'_终稿无水印':'终稿无水印'}/ 并自动清理 PNG 元数据、盖章终稿版本账并打开文件夹（原保险库保留不动）。`
+        + `将安全复制到 交付给客户/${stg?stg+'_终稿无水印':'终稿无水印'}/ 并自动清理 PNG 元数据、打开文件夹并自动复制发群话术（原保险库保留不动）。`
       );
       if(!okUnlock) return;
       setMsg('正在从保险库解锁无水印终稿并复检元数据…');
       const r=await api('/api/codex/unlock-final',{id,stage:stg,open_explorer:true},30000);
-      setMsg(`🔓 终稿已解锁（${r.images} 张无水印图 + ${r.models} 个成品文件）-> 交付给客户/${r.out_subdir}/`);
+      if(r && r.reply_text){
+        try{ await writeClipboard(r.reply_text); }catch(_){}
+      }
+      setMsg(`🔓 终稿已解锁（${r.images} 张无水印图 + ${r.models} 个成品文件）-> 交付给客户/${r.out_subdir}/ · 发群话术已自动复制`);
       await codexStatus(true); return;
     }
     if(act==='copy-draft-reply'){
@@ -1850,11 +2093,28 @@ function renderAddScopeList(){
   for(const g of (S.groups||[])){
     if(corpPick && String(g.account||'')!==corpPick) continue;
     if(!queries.length){ scored.push({g, tier:0}); continue; }
-    const tier=matchGroupTier(g, queries);
+    const tier=matchGroupTier(g, queries, q);
     if(tier>=0) scored.push({g, tier});
   }
   scored.sort((a,b)=>(a.tier-b.tier)||byActiveDesc(a.g,b.g));
   const rows=scored.map(x=>x.g);
+  let emptyHtml='<div class="hint">没有匹配的群聊或客服会话</div>';
+  if(!rows.length){
+    let otherHits=0;
+    if(corpPick && queries.length){
+      for(const g of (S.groups||[])){
+        if(String(g.account||'')===corpPick) continue;
+        if(matchGroupTier(g, queries, q)>=0) otherHits++;
+      }
+    }
+    emptyHtml='<div class="hint" style="display:flex;flex-direction:column;gap:8px;align-items:flex-start">'
+      + '<span>没有匹配的群聊或客服会话</span>'
+      + (otherHits>0
+          ? `<button type="button" class="fbtn" id="btnAddScopeSwitchAll">🌐 在其他企业找到 ${otherHits} 个匹配会话 → 点击切到「全部企业」查看</button>`
+          : '')
+      + '<button type="button" class="fbtn" id="btnAddScopeEmptySync">🔄 刚新建的群/刚加的客户？点击立刻从企微同步最新群名与成员</button>'
+      + '</div>';
+  }
   listEl.innerHTML=rows.length?rows.slice(0,120).map(g=>{
     const cid=String(g.id||'');
     const isGrp=cid.startsWith('R:');
@@ -1862,18 +2122,30 @@ function renderAddScopeList(){
     const inOther=isGrp && otherGroups.has(cid);
     const dis=inSelf||inOther;
     const picked=S.addScopePicked && S.addScopePicked.account===g.account && S.addScopePicked.id===cid;
-    const members=(g.members||[]).join('、')||cid;
+    const mc=isGrp ? (Number(g.member_count)||((g.members||[]).length)) : 0;
+    const cliNames=Array.isArray(g.client_names)&&g.client_names.length ? ('👑 '+g.client_names.join('、')+' · ') : '';
+    const members=(g.members||[]).slice(0,12).join('、')||cid;
     const corpLbl=(!corpPick && g.corp_name)?`[${g.corp_name}] `:'';
+    const remLbl=g.remark?`（${g.remark}）`:'';
     const badge=inSelf?'<span class="tag">已在本项目</span>':(inOther?`<span class="tag">已绑 ${esc(otherGroups.get(cid))}</span>`:'');
     return `<div class="scopeopt ${picked?'picked':''} ${dis?'disabled':''}" data-acc="${esc(g.account)}" data-cid="${esc(cid)}" data-name="${esc(g.name||cid)}" data-dis="${dis?'1':''}">
-      <span class="scopetag ${isGrp?'grp':'dm'}" style="flex:none">${isGrp?'👥 群聊':'🎧 客服'}</span>
+      <span class="scopetag ${isGrp?'grp':'dm'}" style="flex:none">${isGrp?('👥 群聊'+(mc?'·'+mc+'人':'')):'🎧 客服'}</span>
       <div class="smeta">
-        <div class="sname">${esc(corpLbl)}${esc(g.name||cid)}</div>
-        <div class="ssub">${esc(members)} · ${g.messages||0} 条 · ${esc(g.last_time||'')}</div>
+        <div class="sname">${esc(corpLbl)}${esc(g.name||cid)}${esc(remLbl)}</div>
+        <div class="ssub">${esc(cliNames)}${esc(members)} · ${g.messages||0} 条 · ${esc(g.last_time||'')}</div>
       </div>
       ${badge}
     </div>`;
-  }).join(''):'<div class="hint">没有匹配的群聊或客服会话</div>';
+  }).join(''):emptyHtml;
+  const swBtn=$('#btnAddScopeSwitchAll');
+  if(swBtn) swBtn.addEventListener('click',()=>{
+    if($('#addScopeCorp')) $('#addScopeCorp').value='';
+    renderAddScopeList();
+  });
+  const esBtn=$('#btnAddScopeEmptySync');
+  if(esBtn) esBtn.addEventListener('click',()=>{
+    refreshAddScopeConvs(($('#addScopeCorp')&&$('#addScopeCorp').value)||'', true);
+  });
   $$('#addScopeList .scopeopt').forEach(el=>el.addEventListener('click',()=>{
     if(el.dataset.dis==='1') return;
     S.addScopePicked={account:el.dataset.acc, id:el.dataset.cid, name:el.dataset.name};
@@ -1888,6 +2160,33 @@ function renderAddScopeList(){
     if(confirmBtn) confirmBtn.disabled=true;
   }
 }
+let _addScopeSyncSeq=0;
+async function refreshAddScopeConvs(accountId, showToast=false){
+  const seq=++_addScopeSyncSeq;
+  const hint=$('#addScopeSyncHint');
+  const btn=$('#btnAddScopeRefresh');
+  if(hint) hint.textContent='正在同步最新群名与客户名单…';
+  if(btn){ btn.disabled=true; btn.textContent='同步中…'; }
+  try{
+    const qs='?fresh=1'+(accountId?('&account='+encodeURIComponent(accountId)):'');
+    const c=await api('/api/conversations'+qs, undefined, 25000);
+    if(seq!==_addScopeSyncSeq) return;
+    const prevCorp=($('#addScopeCorp')&&$('#addScopeCorp').value)||'';
+    S.groups=c.conversations||[];
+    if(Array.isArray(c.corps)&&c.corps.length) S.corps=c.corps;
+    renderCorpOptions();
+    if($('#addScopeCorp')) $('#addScopeCorp').value=prevCorp;
+    renderAddScopeList();
+    const tStr=new Date().toTimeString().slice(0,8);
+    if(hint) hint.textContent='已同步最新 '+tStr;
+    if(showToast) setMsg(`已同步最新会话列表（共 ${S.groups.length} 个会话，含最新新建群名与客户名）`);
+  }catch(e){
+    if(hint) hint.textContent='同步稍忙，显示本地缓存';
+    if(showToast) setMsg('刷新会话列表失败：'+(e.message||String(e)), true);
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent='🔄 刷新最新'; }
+  }
+}
 async function openAddScopeModal(projectId){
   const projects=(S.lastCodexStatus&&S.lastCodexStatus.projects)||[];
   const proj=projects.find(p=>p.id===projectId);
@@ -1896,19 +2195,17 @@ async function openAddScopeModal(projectId){
   if($('#addScopeTitle')) $('#addScopeTitle').textContent='追加会话 → #'
     +String(proj.order_no||0).padStart(2,'0')+' '+(proj.alias_note||proj.name);
   if($('#addScopeSearch')) $('#addScopeSearch').value='';
-  if($('#addScopeRange')) $('#addScopeRange').value='7d';
+  if($('#addScopeRange')) $('#addScopeRange').value='today';
   renderCorpOptions();
   const defAcc=((proj.accounts&&proj.accounts[0])||S.corpFilter||'');
   if($('#addScopeCorp')) $('#addScopeCorp').value=String(defAcc);
   if($('#addScopeModal')) $('#addScopeModal').style.display='flex';
-  if(!S.groups || !S.groups.length){
-    if($('#addScopeList')) $('#addScopeList').innerHTML='<div class="hint">正在读取会话列表…</div>';
-    try{
-      const c=await api('/api/conversations');
-      S.groups=c.conversations||[];
-    }catch(e){ setMsg('读取会话列表失败：'+e.message,true); }
+  if(S.groups && S.groups.length){
+    renderAddScopeList();
+  }else if($('#addScopeList')){
+    $('#addScopeList').innerHTML='<div class="hint">正在读取并同步最新会话列表…</div>';
   }
-  renderAddScopeList();
+  refreshAddScopeConvs(String(defAcc), false);
 }
 async function apiTask(path, body, timeoutMs=180000){
   const r=await api(path, body, 15000);
@@ -1932,7 +2229,7 @@ async function confirmAddScope(){
   const orig=btn?btn.textContent:'确认加入本项目';
   if(btn){ btn.disabled=true; btn.textContent='加入并同步中…'; }
   try{
-    const rng=($('#addScopeRange')&&$('#addScopeRange').value)||'7d';
+    const rng=($('#addScopeRange')&&$('#addScopeRange').value)||'today';
     const r=await apiTask('/api/codex/add-scope',{
       project_id:S.addScopeProject.id,
       account:S.addScopePicked.account,
@@ -2143,17 +2440,23 @@ function groupPrimaryBlob(g){
 }
 function groupSearchBlob(g){
   return [g.name,g.alias,g.original_name,g.id,g.remark,g.account,
-          (g.members||[]).join(' '),(g.tags||[]).join(' ')]
+          (g.client_names||[]).join(' '),(g.members||[]).join(' '),(g.tags||[]).join(' ')]
     .map(x=>String(x||'').toLowerCase()).join(' | ');
 }
-function matchGroupTier(g, queries){
-  // 返回最优命中等级：0=精确命中会话名/备注；1=私聊或开头命中；2=群名包含；3=仅大群成员名单命中（沉底）；-1=未命中
+function matchGroupTier(g, queries, rawQuery=''){
+  // 返回最优命中等级：0=精确命中会话名/备注；1=私聊或开头命中；2=群名包含；3=成员/客户名单命中；-1=未命中
   const primary=groupPrimaryBlob(g);
   const full=groupSearchBlob(g);
   const nameL=String(g.name||'').trim().toLowerCase();
   const remarkL=String(g.remark||'').trim().toLowerCase();
   const isDm=String(g.id||'').startsWith('S:');
   let best=99;
+  const rawL=String(rawQuery||'').trim().toLowerCase();
+  if(rawL){
+    if(nameL===rawL || remarkL===rawL) best=0;
+    else if(primary.includes(rawL)) best=Math.min(best, (isDm||nameL.startsWith(rawL)||remarkL.startsWith(rawL))?1:2);
+    else if(full.includes(rawL)) best=Math.min(best, 3);
+  }
   for(const toks of queries){
     if(toks.every(t=>primary.includes(t))){
       let tier=2;
@@ -2171,14 +2474,15 @@ function byActiveDesc(a,b){
          String(a.id||'').localeCompare(String(b.id||''));
 }
 function filterGroups(){
-  const queries=searchQueries($('#search').value);
+  const rawQ=String(($('#search')&&$('#search').value)||'');
+  const queries=searchQueries(rawQ);
   const corp=String(S.corpFilter||'');
   const pool=corp ? S.groups.filter(g=>String(g.account||'')===corp) : S.groups;
   if(S.lastMatchTier) S.lastMatchTier.clear();
   if(!queries.length) return pool.slice().sort(byActiveDesc);
   const scored=[];
   for(const g of pool){
-    const tier=matchGroupTier(g, queries);
+    const tier=matchGroupTier(g, queries, rawQ);
     if(tier>=0){
       scored.push({g, tier});
       if(S.lastMatchTier) S.lastMatchTier.set(g.account+'|'+g.id, tier);
@@ -2817,7 +3121,13 @@ if($('#corpSyncChip')) $('#corpSyncChip').addEventListener('click', ()=>{
 if($('#btnSyncActiveOnly')) $('#btnSyncActiveOnly').addEventListener('click', ()=>batchAccountSync('active_projects_only'));
 if($('#btnSyncAllOn')) $('#btnSyncAllOn').addEventListener('click', ()=>batchAccountSync('all_on'));
 if($('#btnSyncAllOff')) $('#btnSyncAllOff').addEventListener('click', ()=>batchAccountSync('all_off'));
-if($('#addScopeCorp')) $('#addScopeCorp').addEventListener('change', ()=>renderAddScopeList());
+if($('#addScopeCorp')) $('#addScopeCorp').addEventListener('change', e=>{
+  renderAddScopeList();
+  refreshAddScopeConvs(String(e.target.value||''), false);
+});
+if($('#btnAddScopeRefresh')) $('#btnAddScopeRefresh').addEventListener('click', ()=>{
+  refreshAddScopeConvs(String(($('#addScopeCorp')&&$('#addScopeCorp').value)||''), true);
+});
 $('#btnRescan').addEventListener('click', doRescan);
 $('#btnReload').addEventListener('click', async ()=>{
   const b=$('#btnReload');
@@ -2847,11 +3157,37 @@ $('#btnCodexReload').addEventListener('click', async ()=>{
   try{
     const r=await api('/api/codex/tick', {}, 15000);
     if(r && r.task_id) await waitTask(r.task_id, 90000);
-    await codexStatus();
+    await codexStatus(true);
     setMsg('在办清单已刷新');
   }catch(e){ setMsg(e.message,true); }
   finally{ b.disabled=false; }
 });
+if($('#btnHomeRefresh')){
+  $('#btnHomeRefresh').addEventListener('click', ()=>{ const b=$('#btnCodexReload'); if(b) b.click(); });
+}
+if($('#btnSaveAutoSettings')){
+  $('#btnSaveAutoSettings').addEventListener('click', async ()=>{
+    const b=$('#btnSaveAutoSettings');
+    if(b.disabled) return;
+    b.disabled=true;
+    try{
+      const patch={
+        auto_discover_new_groups: !!($('#autoDiscoverChk')&&$('#autoDiscoverChk').checked),
+        auto_discover_today_only: !!($('#autoTodayOnlyChk')&&$('#autoTodayOnlyChk').checked),
+        auto_discover_max_members: Number(($('#autoMaxMembers')&&$('#autoMaxMembers').value)||15),
+        auto_watermark_on_drop: !!($('#autoWatermarkChk')&&$('#autoWatermarkChk').checked),
+        auto_align_on_boss_send: !!($('#autoAlignChk')&&$('#autoAlignChk').checked),
+        auto_onboard_default_target: ($('#autoTargetSel')&&$('#autoTargetSel').value)||'antigravity',
+        auto_archive_days: Number(($('#autoArchiveDays')&&$('#autoArchiveDays').value)||7),
+      };
+      await api('/api/auto-settings', patch, 10000);
+      S._autoSettingsLoaded=false;
+      await codexStatus(true);
+      setMsg('✅ v4.0 全自动策略已保存并生效');
+    }catch(e){ setMsg('保存失败：'+(e.message||String(e)), true); }
+    finally{ b.disabled=false; }
+  });
+}
 $$('[data-save-root]').forEach(b=>b.addEventListener('click', async ()=>{
   const t=b.dataset.saveRoot, input=$('#'+t+'Root');
   try{

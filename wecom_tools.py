@@ -740,7 +740,7 @@ _ROLE_BADGE_RE = re.compile(
 
 
 def _strip_role_badge(sender):
-    """把 `Mr.邱 [客户·微信]` 拆回 `(pure_sender, role_badge)`，无角色标签时 badge 为空串。"""
+    """把 `客户A [客户·微信]` 拆回 `(pure_sender, role_badge)`，无角色标签时 badge 为空串。"""
     text = str(sender or "").strip()
     m = _ROLE_BADGE_RE.search(text)
     if not m:
@@ -893,9 +893,9 @@ def _load_account_session_rooms(acc):
     try:
         con = connect_readonly(session_db, immutable=True)
         try:
-            for cid, name, remark, rtype, ctime, owner_uid, ex_owner in con.execute(
+            for cid, name, remark, rtype, ctime, owner_uid, ex_owner, last_mt in con.execute(
                 "SELECT id, name, roomname_remark, customer_room_type, create_time, "
-                "create_user_id, ex_owner FROM conversation_table"
+                "create_user_id, ex_owner, last_message_time FROM conversation_table"
             ):
                 s = str(cid or "").strip()
                 if not s:
@@ -905,6 +905,7 @@ def _load_account_session_rooms(acc):
                     "remark": str(remark or "").strip(),
                     "customer_room_type": int(rtype or 0),
                     "create_time": int(ctime or 0),
+                    "last_message_time": int(last_mt or 0),
                     "owner_uid": str(owner_uid or "").strip(),
                     "ex_owner": str(ex_owner or "").strip(),
                     "members": [],
@@ -4348,65 +4349,196 @@ def _lookup_live_conv_name(acc, cid):
     return str(cid)
 
 
+def _hydrate_conv_entry(entry, aid, rooms, uroles):
+    """用已缓存的 session.db / user.db 实时补齐新群或老群的真实群名、备注、人数、成员名与外部客户名（<0.05ms/条）。"""
+    cid = str(entry.get("id") or "").strip()
+    if not cid:
+        return entry
+    by_uid = uroles.get("by_uid") or {}
+    ext_ids = uroles.get("ext_ids") or set()
+    self_uid = str(uroles.get("self_uid") or "")
+    if cid.startswith("R:"):
+        rm = rooms.get(cid)
+        if rm:
+            raw_members = rm.get("members") or []
+            mc = len(raw_members)
+            entry["member_count"] = mc
+            entry["create_time"] = int(rm.get("create_time") or entry.get("create_time") or 0)
+            entry["customer_room_type"] = int(rm.get("customer_room_type") or entry.get("customer_room_type") or 0)
+            remark = str(rm.get("remark") or "").strip()
+            if remark:
+                entry["remark"] = remark
+            else:
+                remark = str(entry.get("remark") or "").strip()
+
+            cur_members = entry.get("members") if isinstance(entry.get("members"), list) else []
+            # 小群（<=50人）或空成员列表时始终以最新 session.db + user.db 补齐真实成员与外部客户名；超大群只更新 member_count 避免无谓遍历
+            if mc > 0 and (mc <= 50 or not cur_members):
+                m_names = []
+                seen_m = set()
+                clients = []
+                seen_cli = set()
+                for m in raw_members:
+                    u = str(m.get("uid") or "")
+                    info = by_uid.get(u) or {}
+                    nm = str(info.get("name") or m.get("nick") or "").strip()
+                    nick = str(m.get("nick") or "").strip()
+                    u_rem = str(info.get("remark") or "").strip()
+                    for cand in (nm, nick):
+                        if cand and cand not in seen_m:
+                            seen_m.add(cand)
+                            m_names.append(cand)
+                    if mc <= 30 and u and u != self_uid and (u in ext_ids or not info.get("same_corp")):
+                        for cli_n in (nm, u_rem, nick):
+                            if cli_n and cli_n not in seen_cli and not cli_n.isdigit():
+                                seen_cli.add(cli_n)
+                                clients.append(cli_n)
+                if m_names:
+                    entry["members"] = m_names
+                if clients:
+                    entry["client_names"] = clients[:8]
+            elif "member_count" not in entry:
+                entry["member_count"] = len(cur_members)
+
+            session_name = str(rm.get("name") or "").strip()
+            session_noisy = (
+                not session_name
+                or bool(re.fullmatch(r"[0-9A-Za-z]{8,}", session_name))
+                or cid in session_name
+            )
+            cur_name = str(entry.get("name") or "").strip()
+            cur_noisy = (
+                not cur_name
+                or bool(re.fullmatch(r"[0-9A-Za-z]{8,}", cur_name))
+                or cid in cur_name
+            )
+            if session_name and not session_noisy:
+                entry["name"] = session_name
+                entry["alias"] = session_name
+            elif cur_noisy:
+                mlist = entry.get("members") or []
+                if mlist or remark:
+                    parts = ([remark] if remark else []) + mlist[:6]
+                    entry["name"] = " · ".join(p for p in parts if p)
+                if session_name and not entry.get("alias"):
+                    entry["alias"] = session_name
+
+            tags = list(entry.get("tags") or [])
+            for tg in (remark, ("外部群" if entry.get("customer_room_type") == 2 else ""), entry.get("alias") or ""):
+                if tg and len(str(tg)) <= 60 and tg not in tags:
+                    tags.append(tg)
+            entry["tags"] = tags
+        else:
+            if not entry.get("member_count"):
+                entry["member_count"] = len(entry.get("members") or [])
+    elif cid.startswith("S:"):
+        parts = cid[2:].split("_")
+        other_uid = next((p for p in parts if p and p != aid), parts[0] if parts else "")
+        uinfo = by_uid.get(other_uid) or {}
+        entry["other_uid"] = other_uid
+        entry["same_corp"] = bool(uinfo.get("same_corp"))
+        u_name = str(uinfo.get("name") or "").strip()
+        u_rem = str(uinfo.get("remark") or "").strip()
+        if u_rem and not entry.get("remark"):
+            entry["remark"] = u_rem
+        cur_name = str(entry.get("name") or "").strip()
+        if u_name and (not cur_name or cur_name == cid or cur_name.startswith("S:")):
+            entry["name"] = u_name
+    return entry
+
+
 def _merge_live_convs(acc, cached_convs, corp_name):
-    """用 dec/message_idx.db 毫秒级增量补全刚发消息的新私聊/新群与最新时间戳，告别手动「刷新列表」。"""
+    """用 dec/message_idx.db + session.db + user.db 毫秒级增量补全刚建新群/新私聊的名称、成员、人数与最新时间戳。"""
     aid = str(acc.get("id") or "")
     idx_db = _msg_idx_path(acc)
+    rooms = _load_account_session_rooms(acc)
     out = [{**c, "account": aid, "corp_name": corp_name} for c in cached_convs]
-    if not idx_db.is_file():
-        return out
     by_id = {str(c.get("id") or ""): c for c in out}
     max_cached = max((int(c.get("last_timestamp") or 0) for c in out), default=0)
     # 回看最近 24 小时（或缓存为空时近 7 天），既极快(<2ms)又确保刚发消息的新私聊/新群 100% 现身
     cutoff = max(0, max_cached - 86400) if max_cached > 0 else int(time.time() - 7 * 86400)
-    try:
-        con = connect_readonly(idx_db, immutable=True)
+    if idx_db.is_file():
         try:
-            recent_rows = con.execute(
-                "SELECT conversation_id, MAX(send_time) FROM msg_idx "
-                "WHERE send_time >= ? AND (conversation_id LIKE 'S:%' OR conversation_id LIKE 'R:%') "
-                "GROUP BY conversation_id",
-                (cutoff,),
-            ).fetchall()
-            for cid_raw, mx_raw in recent_rows:
-                cid = str(cid_raw or "")
-                mx = int(mx_raw or 0)
-                if not cid or mx <= 0:
-                    continue
-                existing = by_id.get(cid)
-                if existing is not None:
-                    if mx > int(existing.get("last_timestamp") or 0):
+            con = connect_readonly(idx_db, immutable=True)
+            try:
+                recent_rows = con.execute(
+                    "SELECT conversation_id, MAX(send_time) FROM msg_idx "
+                    "WHERE send_time >= ? AND (conversation_id LIKE 'S:%' OR conversation_id LIKE 'R:%') "
+                    "GROUP BY conversation_id",
+                    (cutoff,),
+                ).fetchall()
+                for cid_raw, mx_raw in recent_rows:
+                    cid = str(cid_raw or "")
+                    mx = int(mx_raw or 0)
+                    if not cid or mx <= 0:
+                        continue
+                    existing = by_id.get(cid)
+                    if existing is not None:
+                        if mx > int(existing.get("last_timestamp") or 0):
+                            cnt_row = con.execute(
+                                "SELECT COUNT(*) FROM msg_idx WHERE conversation_id=?", (cid,)
+                            ).fetchone()
+                            cnt = int(cnt_row[0] or 0) if cnt_row else int(existing.get("messages") or 0)
+                            existing["last_timestamp"] = mx
+                            existing["last_time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mx))
+                            existing["messages"] = max(int(existing.get("messages") or 0), cnt)
+                    else:
                         cnt_row = con.execute(
                             "SELECT COUNT(*) FROM msg_idx WHERE conversation_id=?", (cid,)
                         ).fetchone()
-                        cnt = int(cnt_row[0] or 0) if cnt_row else int(existing.get("messages") or 0)
-                        existing["last_timestamp"] = mx
-                        existing["last_time"] = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mx))
-                        existing["messages"] = max(int(existing.get("messages") or 0), cnt)
-                else:
-                    cnt_row = con.execute(
-                        "SELECT COUNT(*) FROM msg_idx WHERE conversation_id=?", (cid,)
-                    ).fetchone()
-                    cnt = int(cnt_row[0] or 0) if cnt_row else 1
-                    nm = _lookup_live_conv_name(acc, cid)
-                    entry = {
-                        "id": cid,
-                        "name": nm,
-                        "remark": "",
-                        "messages": cnt,
-                        "last_timestamp": mx,
-                        "last_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mx)),
-                        "members": [],
-                        "account": aid,
-                        "corp_name": corp_name,
-                        "live_new": True,
-                    }
-                    out.append(entry)
-                    by_id[cid] = entry
-        finally:
-            con.close()
-    except (OSError, sqlite3.Error, ValueError):
-        pass
+                        cnt = int(cnt_row[0] or 0) if cnt_row else 1
+                        nm = _lookup_live_conv_name(acc, cid)
+                        entry = {
+                            "id": cid,
+                            "name": nm,
+                            "remark": "",
+                            "messages": cnt,
+                            "last_timestamp": mx,
+                            "last_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(mx)),
+                            "members": [],
+                            "account": aid,
+                            "corp_name": corp_name,
+                            "live_new": True,
+                        }
+                        out.append(entry)
+                        by_id[cid] = entry
+            finally:
+                con.close()
+        except (OSError, sqlite3.Error, ValueError):
+            pass
+
+    # 同步补齐 session.db 中近 7 天新建/活跃但尚未写入 message_idx.db 的新群或私聊（刚拉群即秒可搜）
+    recent_room_cutoff = int(time.time() - 7 * 86400)
+    for cid, rm in rooms.items():
+        if cid in by_id or not cid.startswith(("R:", "S:")):
+            continue
+        newest = max(int(rm.get("last_message_time") or 0), int(rm.get("create_time") or 0))
+        if newest < recent_room_cutoff:
+            continue
+        entry = {
+            "id": cid,
+            "name": str(rm.get("name") or rm.get("remark") or cid),
+            "remark": str(rm.get("remark") or ""),
+            "messages": 0,
+            "last_timestamp": newest,
+            "last_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(newest)),
+            "members": [],
+            "account": aid,
+            "corp_name": corp_name,
+            "live_new": True,
+        }
+        out.append(entry)
+        by_id[cid] = entry
+
+    # 已暂停同步的冷账号若无新冒出/无名会话，跳过加载超大 user.db（冷启动免扫 50,000 行），仅用 rooms 补齐准确人数与群名
+    need_uroles = is_account_sync_enabled(acc) or any(
+        e.get("live_new")
+        or (str(e.get("id") or "").startswith("R:") and (not e.get("members") or str(e.get("name") or "") == str(e.get("id") or "")))
+        for e in out
+    )
+    uroles = _load_account_user_roles(acc) if need_uroles else {"by_uid": {}, "ext_ids": set(), "self_uid": ""}
+    for entry in out:
+        _hydrate_conv_entry(entry, aid, rooms, uroles)
     return out
 
 
@@ -6956,7 +7088,7 @@ def live_signature(acc):
 
 _AUX_LOCKS_GUARD = threading.Lock()
 _AUX_LOCKS = {}
-_AUX_BG_COOLDOWN = 30.0
+_AUX_BG_COOLDOWN = 15.0
 _AUX_BG_LAST = {}
 
 
@@ -7052,7 +7184,7 @@ def sync_aux_dbs(acc, cfg, background=False):
         return False, "unchanged"
 
     lock = _aux_lock_for(aid)
-    acquired = lock.acquire(blocking=False) if background else lock.acquire(timeout=15.0)
+    acquired = lock.acquire(blocking=False) if background else lock.acquire(timeout=4.0)
     if not acquired:
         return False, "busy"
 
@@ -7143,6 +7275,9 @@ def sync_aux_dbs(acc, cfg, background=False):
                     _LIVE_CONVS_MERGE_CACHE.pop(aid, None)
                 except (OSError, ValueError):
                     pass
+            with _NEW_GROUPS_CACHE_LOCK:
+                _NEW_GROUPS_CACHE["at"] = 0.0
+            invalidate_codex_status_cache()
     finally:
         lock.release()
 
@@ -8059,6 +8194,10 @@ def _codex_sync_sources(cfg, project, *, background=False):
         if after[0] < before[0]:
             raise RuntimeError(
                 f"账号 {aid} 解密库最大 message_id 倒退 {before[0]}→{after[0]}，本轮中止")
+        try:
+            sync_aux_dbs(acc, cfg, background=background)
+        except Exception:
+            pass
         details.append({"account": aid, "method": method,
                         "before": list(before), "after": list(after)})
     return details
@@ -9154,6 +9293,116 @@ def _self_names_for_project(project, cfg=None):
     return names
 
 
+_NOISE_EXACT_SET = {
+    "好", "好的", "好哒", "好滴", "好嘞", "收到", "嗯", "嗯嗯", "哦", "哦哦",
+    "ok", "okay", "okk", "ok的", "行", "谢谢", "感谢", "辛苦了", "辛苦",
+    "麻烦了", "明白了", "了解", "知道了", "在忙", "稍等", "好的谢谢",
+    "收到谢谢", "辛苦啦", "好的辛苦了", "1", "666", "👍", "👌",
+}
+_NOISE_BUFFER_RES = (
+    re.compile(r"^(?:ok|好的|好哒|收到|嗯嗯?|行)?[，,\s]*(?:我|先)?(?:一会|一会儿|待会|待会儿|晚点|等下|等会儿|到时候|回电脑|回去|晚上|明天|有空|忙完).{0,10}(?:看|打开|瞧|核对|确认|回你|回复|发你)"),
+    re.compile(r"^(?:ok|好的|收到|嗯)?[，,\s]*我(?:先)?(?:看一下|看看|给老板看|给我老板看|发给领导看)"),
+    re.compile(r"^(?:辛苦|谢谢|感谢|麻烦)(?:了|啦|您|你)?$"),
+    re.compile(r"^有问题(?:再|会)来?找你"),
+)
+_REVISION_CONTRAST_KWS = (
+    "但是", "不过", "只是", "除了", "还要", "还得", "再改", "再调",
+    "只改", "只调", "就改", "就调", "只修", "微调", "小改", "局部",
+    "改一下", "调一下", "换一下", "修一下", "稍微", "有点", "不够",
+    "偏", "不对", "漏了", "少了", "多了", "加上", "去掉", "删掉", "换成",
+    "加宽", "加长", "加高", "变窄", "变薄", "变厚", "重做", "重画", "重新",
+    "不行", "不好看", "奇怪", "怪怪的", "毛病", "歪了", "穿模", "错别字", "扭曲", "分辨率",
+)
+_NO_CHANGE_REMARK_KWS = (
+    "不用管", "不要管", "别管", "不用改", "不需要改", "不用动", "没关系", "没事", "不用处理", "忽略就行",
+)
+_USAGE_QUESTION_KWS = (
+    "用这个软件", "什么软件", "怎么打开", "在哪看", "怎么看", "哪里设置", "怎么设置",
+    "那么选择", "怎么选择", "怎么旋转", "怎么隐藏", "怎么剖切", "怎么显示", "怎么操作",
+    "打不开", "看不了", "怎么预览", "怎么导入", "怎么缩放",
+)
+_CLIENT_FINAL_APPROVE_KWS = (
+    "定稿", "可以了", "没问题", "挺好的", "很满意", "非常满意", "就这版",
+    "就按这版", "发源文件", "发原图", "发无水印", "发成品", "确认收货",
+    "去结算", "先去结算", "可以发货", "已确认", "通过了", "过审", "ok可以的",
+    "可以的", "没啥问题", "就这样吧", "就这样可以", "可以发了", "出终稿", "做终稿",
+)
+_BOSS_FINAL_HANDLED_KWS = (
+    "定稿", "结算", "原图", "源文件", "终稿", "无水印", "确认收货", "定稿流程", "发货", "已解锁",
+)
+_AT_CLEAN_RE = re.compile(r"@[^\s@]+")
+_BRACKET_EMOJI_RE = re.compile(r"\[[^\]]{1,8}\]")
+_PUNCT_STRIP_RE = re.compile(r"[\s，。！？、,.!?~～…—\-_:：;；\"'“”‘’()（）]+")
+
+
+def _clean_for_intent(text: str) -> str:
+    s = _AT_CLEAN_RE.sub("", text or "")
+    s = _BRACKET_EMOJI_RE.sub("", s)
+    return s.strip()
+
+
+def _has_revision_contrast(text_lower: str) -> bool:
+    if any(kw in text_lower for kw in _REVISION_CONTRAST_KWS):
+        return True
+    if "问题" in text_lower:
+        san = text_lower
+        for benign in ("没问题", "没有问题", "没啥问题", "没什么问题", "有问题再"):
+            san = san.replace(benign, "")
+        if "问题" in san:
+            return True
+    return False
+
+
+def _is_usage_question_msg(text_lower: str) -> bool:
+    if _has_revision_contrast(text_lower):
+        return False
+    return (
+        any(kw in text_lower for kw in _USAGE_QUESTION_KWS)
+        and any(q in text_lower for q in ("请问", "怎么", "哪", "设置", "?", "？", "如何", "什么"))
+    )
+
+
+def _is_client_approval_msg(text_lower: str) -> bool:
+    if _has_revision_contrast(text_lower):
+        return False
+    if not any(kw in text_lower for kw in _CLIENT_FINAL_APPROVE_KWS):
+        return False
+    if "可以了" in text_lower and "看一下" in text_lower:
+        return False
+    return True
+
+
+def _is_non_revision_client_msg(m: dict) -> bool:
+    """v4.0 语义降噪过滤器：识别纯寒暄/免改说明/软件咨询/定稿确认，避免误亮「新增待补齐」逼人工手动消灯。"""
+    plain = _clean_for_intent(str(m.get("body") or ""))
+    low = plain.lower()
+    has_media = bool(m.get("is_img") or m.get("atts"))
+    # 软件看图操作咨询（即便附带了软件截图，也不属于改模型需求）
+    if low and _is_usage_question_msg(low):
+        return True
+    if has_media:
+        return False
+    norm = _PUNCT_STRIP_RE.sub("", low)
+    if not norm or norm in _NOISE_EXACT_SET:
+        return True
+    if any(rx.search(low) for rx in _NOISE_BUFFER_RES):
+        return True
+    # 纯免改说明（如「红线是我们走线线路，不用管」）
+    if not _has_revision_contrast(low) and any(kw in low for kw in _NO_CHANGE_REMARK_KWS):
+        return True
+    # 客户定稿确认另走 client_approved 通道，不计入「成品落后待补齐」
+    if _is_client_approval_msg(low):
+        return True
+    return False
+
+
+def _is_boss_media_msg(m: dict) -> bool:
+    if m.get("is_img") or m.get("atts"):
+        return True
+    k = str(m.get("kind") or "")
+    return any(tok in k for tok in ("图片", "文件", "卡片", "视频", "图文混排卡片", "文档链接", "type101", "type102", "type103"))
+
+
 def evaluate_delivery_freshness(project, cfg=None, folder=None):
     """对比「最新客户有效要求」与「000_交付版本账.json / 交付给客户/ 最新成品」，返回版本新鲜度三色灯。
 
@@ -9264,15 +9513,66 @@ def evaluate_delivery_freshness(project, cfg=None, folder=None):
             covered_source = "delivery_mtime" if covered_source == "none" else "ledger+mtime"
 
         uncovered = []
+        filtered_noise_count = 0
+        raw_post_client = []
         if covered_ts > 0 and client_msgs:
             for cm in client_msgs:
                 if cm["ts"] > covered_ts + 5.0:
-                    uncovered.append(cm)
+                    raw_post_client.append(cm)
+                    if _is_non_revision_client_msg(cm):
+                        filtered_noise_count += 1
+                    else:
+                        uncovered.append(cm)
         uncovered_imgs = sum(1 for u in uncovered if u.get("is_img"))
+
+        # v4.0 群聊发图自动识别：检测 [本人] 是否已把本版样稿/文件发进群里（含提前 10 分钟截图容错）
+        self_msgs = [m for m in msgs if _is_self_msg(m)]
+        boss_sent_ts = 0.0
+        boss_sent_latest = False
+        if covered_ts > 0 and self_msgs:
+            last_cli_before_cov = max(
+                (cm["ts"] for cm in client_msgs if cm["ts"] < covered_ts),
+                default=0.0,
+            )
+            latest_cli_ts_any = client_msgs[-1]["ts"] if client_msgs else 0.0
+            for sm in self_msgs:
+                sts = float(sm.get("ts") or 0.0)
+                if _is_boss_media_msg(sm):
+                    if sts >= covered_ts - 15.0 or (
+                        sts >= covered_ts - 600.0
+                        and (sts > last_cli_before_cov or latest_cli_ts_any > sts)
+                    ):
+                        boss_sent_ts = max(boss_sent_ts, sts)
+                elif sts >= covered_ts - 15.0 and len(_clean_for_intent(str(sm.get("body") or ""))) >= 4:
+                    boss_sent_ts = max(boss_sent_ts, sts)
+            boss_sent_latest = bool(boss_sent_ts > 0.0)
+
+        # v4.0 客户定稿自动感应：最新客户发言确认定稿且无转折改稿词，且老板尚未发出终稿/定稿回复
+        client_approved = False
+        client_approved_ts = 0.0
+        if covered_ts > 0 and not uncovered:
+            cand_msgs = raw_post_client if raw_post_client else client_msgs[-2:]
+            for cm in reversed(cand_msgs):
+                low_cm = _clean_for_intent(str(cm.get("body") or "")).lower()
+                if low_cm and _is_client_approval_msg(low_cm):
+                    cts = float(cm.get("ts") or 0.0)
+                    # 若老板已在该定稿消息之后回复了终稿/结算/发货流程或发了文件，则不再高亮催解锁
+                    boss_handled_fg = any(
+                        float(sm.get("ts") or 0.0) > cts
+                        and (
+                            _is_boss_media_msg(sm)
+                            or any(kw in str(sm.get("body") or "") for kw in _BOSS_FINAL_HANDLED_KWS)
+                        )
+                        for sm in self_msgs
+                    )
+                    if not boss_handled_fg and cts >= (covered_ts - 3600.0):
+                        client_approved = True
+                        client_approved_ts = cts
+                    break
 
         # 检测「客户发一半」文字与纯图信号（时间距今 <90s 在缓存外实时评估）
         half_reason_static = ""
-        if latest_client is not None:
+        if latest_client is not None and not _is_non_revision_client_msg(latest_client):
             b = latest_client.get("body") or ""
             m_half = _HALF_SENT_RE.search(b)
             if m_half:
@@ -9281,10 +9581,22 @@ def evaluate_delivery_freshness(project, cfg=None, folder=None):
                   and (not b or b.startswith("[图片]") or len(b) <= 4)):
                 half_reason_static = "客户刚发图片尚未附文字说明"
 
+        ledger_delivered_ts = _parse_ts_str(str((ledger or {}).get("delivered_at") or "").strip()) if ledger else 0.0
+        last_msg_is_self_or_noise = False
+        if msgs:
+            lm = msgs[-1]
+            if _is_self_msg(lm):
+                last_msg_is_self_or_noise = True
+            elif not _is_ext_client_msg(lm) and _is_non_revision_client_msg(lm):
+                last_msg_is_self_or_noise = True
+            elif _is_non_revision_client_msg(lm):
+                last_msg_is_self_or_noise = True
+
         cached_base = {
             "has_delivery": bool(covered_ts > 0),
             "covered_source": covered_source,
             "covered_ts": covered_ts,
+            "ledger_delivered_ts": ledger_delivered_ts,
             "covered_time": covered_time,
             "covered_short": covered_time[5:16] if len(covered_time) >= 16 else covered_time,
             "covered_att_no": covered_att,
@@ -9300,6 +9612,12 @@ def evaluate_delivery_freshness(project, cfg=None, folder=None):
             "latest_att_no": latest_att,
             "uncovered_count": len(uncovered),
             "uncovered_images": uncovered_imgs,
+            "filtered_noise_count": filtered_noise_count,
+            "boss_sent_latest": boss_sent_latest,
+            "boss_sent_ts": boss_sent_ts,
+            "client_approved": client_approved,
+            "client_approved_ts": client_approved_ts,
+            "last_msg_is_self_or_noise": last_msg_is_self_or_noise,
             "uncovered_items": [
                 {
                     "time": u["short_time"],
@@ -10000,11 +10318,12 @@ def _slim_stage_info(si):
 
 
 def _slim_freshness(fr):
-    """仅保留前端三色灯与复制补齐缺口口令所需的 7 个字段，减少 ~60% 载荷。"""
+    """保留前端状态灯、补齐缺口与 v4.0 自动对齐所需的紧凑字段。"""
     if not isinstance(fr, dict):
         return {}
-    keep = ("state", "label", "covered_short", "half_sent_reason",
-            "uncovered_count", "uncovered_images", "uncovered_items")
+    keep = ("state", "label", "covered_short", "covered_ts", "ledger_delivered_ts", "has_delivery", "half_sent_reason",
+            "uncovered_count", "uncovered_images", "filtered_noise_count",
+            "boss_sent_latest", "boss_sent_ts", "client_approved", "last_msg_is_self_or_noise", "uncovered_items")
     return {k: fr[k] for k in keep if k in fr}
 
 
@@ -10019,6 +10338,630 @@ def _slim_codex_project(p):
             slim_st["missing_sample"] = sample
         out["stats"] = slim_st
     return out
+
+
+DEFAULT_AUTO_SETTINGS = {
+    "auto_discover_new_groups": True,
+    "auto_discover_max_members": 15,
+    "auto_discover_today_only": True,
+    "auto_onboard_default_target": "antigravity",
+    "auto_watermark_on_drop": True,
+    "auto_align_on_boss_send": True,
+    "auto_archive_days": 7,
+}
+_NEW_GROUPS_CACHE = {"at": 0.0, "items": []}
+_NEW_GROUPS_CACHE_LOCK = threading.Lock()
+_NON_ORDER_GROUP_KWS = (
+    "系统通知", "公告", "行业资讯", "全员群", "内部群", "测试群", "打卡", "行政",
+    "接单群", "派单群", "派单大厅", "结算看群", "兼职群", "交流群", "资源群",
+    "总群", "大群", "禁言", "招聘", "通知群", "管理群", "财务群",
+)
+_DISPATCH_POOL_GROUP_RE = re.compile(
+    r"(?:^|[\s:：·\-])[A-Za-z]类\d*(?:群|[：:])|(?:^|[\s:：·\-])\d+群(?:$|[\s:：·（(])|接单\d*群|派单\d*群"
+)
+
+
+def _today_start_ts():
+    lt = time.localtime()
+    return float(time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, 0, 0, 0, 0, 0, -1)))
+
+
+def _is_dispatch_pool_group(name, member_count, max_members=15):
+    """判定是否为应屏蔽的派单大群/杂群：人数超限（默认 >15 人）或命中大群/接单池命名规则一律拦截。"""
+    nm = str(name or "").strip()
+    try:
+        mc = int(member_count or 0)
+    except Exception:
+        mc = 0
+    if mc > int(max_members or 15):
+        return True
+    if any(kw in nm for kw in _NON_ORDER_GROUP_KWS):
+        return True
+    if _DISPATCH_POOL_GROUP_RE.search(nm):
+        return True
+    if mc <= 0 and nm.startswith("R:"):
+        return True
+    return False
+
+
+def _today_msg_stats_by_account(acc, since_ts):
+    """毫秒级统计单账号 since_ts（如今日 00:00）以来各会话的消息数、最新时间与最新 message_id。"""
+    out = {}
+    idx_db = _msg_idx_path(acc)
+    if not idx_db.is_file():
+        return out
+    try:
+        con = connect_readonly(idx_db, immutable=True)
+        try:
+            for cid, cnt, mx_ts, mx_mid in con.execute(
+                "SELECT conversation_id, COUNT(*), MAX(send_time), MAX(message_id) "
+                "FROM msg_idx WHERE send_time >= ? "
+                "AND (conversation_id LIKE 'R:%' OR conversation_id LIKE 'S:%') "
+                "GROUP BY conversation_id",
+                (int(since_ts),),
+            ):
+                s = str(cid or "").strip()
+                if s:
+                    out[s] = {
+                        "count": int(cnt or 0),
+                        "last_ts": float(mx_ts or 0.0),
+                        "last_mid": int(mx_mid or 0),
+                    }
+        finally:
+            con.close()
+    except (OSError, sqlite3.Error, ValueError):
+        pass
+    return out
+
+
+def get_auto_settings(cfg=None):
+    if cfg is None:
+        try:
+            cfg = load_config()
+        except Exception:
+            cfg = {}
+    raw = cfg.get("auto_settings") if isinstance(cfg.get("auto_settings"), dict) else {}
+    out = dict(DEFAULT_AUTO_SETTINGS)
+    for k in DEFAULT_AUTO_SETTINGS:
+        if k in raw:
+            out[k] = raw[k]
+    out["auto_onboard_default_target"] = _normalize_target(out.get("auto_onboard_default_target") or "antigravity")
+    try:
+        out["auto_archive_days"] = max(1, min(90, int(out.get("auto_archive_days") or 7)))
+    except Exception:
+        out["auto_archive_days"] = 7
+    try:
+        out["auto_discover_max_members"] = max(2, min(50, int(out.get("auto_discover_max_members") or 15)))
+    except Exception:
+        out["auto_discover_max_members"] = 15
+    for bk in ("auto_discover_new_groups", "auto_discover_today_only", "auto_watermark_on_drop", "auto_align_on_boss_send"):
+        out[bk] = bool(out.get(bk, True))
+    return out
+
+
+def save_auto_settings(patch):
+    with codex_lock():
+        cfg = load_config()
+        cur = get_auto_settings(cfg)
+        if isinstance(patch, dict):
+            for bk in ("auto_discover_new_groups", "auto_discover_today_only", "auto_watermark_on_drop", "auto_align_on_boss_send"):
+                if bk in patch:
+                    cur[bk] = bool(patch[bk])
+            if "auto_onboard_default_target" in patch:
+                cur["auto_onboard_default_target"] = _normalize_target(patch["auto_onboard_default_target"])
+            if "auto_archive_days" in patch:
+                try:
+                    cur["auto_archive_days"] = max(1, min(90, int(patch["auto_archive_days"])))
+                except Exception:
+                    pass
+            if "auto_discover_max_members" in patch:
+                try:
+                    cur["auto_discover_max_members"] = max(2, min(50, int(patch["auto_discover_max_members"])))
+                except Exception:
+                    pass
+        cfg["auto_settings"] = cur
+        save_config(cfg)
+    invalidate_codex_status_cache()
+    with _NEW_GROUPS_CACHE_LOCK:
+        _NEW_GROUPS_CACHE["at"] = 0.0
+    return {"ok": True, "auto_settings": cur}
+
+
+_NEW_GROUPS_BG_INFLIGHT = False
+
+
+def _scan_new_order_groups_now(cfg, max_age_hours=24, today_only=None, max_members=None, sync_aux=False):
+    """v4.0.1 今日最新派单智能发现：
+    - 严筛 <=15 人真客户群（彻底屏蔽百人/千人派单大群与接单池）；
+    - 默认仅看今天 00:00 至今最新派单，按最新消息时间倒序；
+    - 小客户群自动配对群主/客服今日最新私聊（一键接入时一并带入并自动锁私聊防串单）；
+    - 未拉群或已锁老单后今日又发新派单的客服私聊也同步浮出，确保涉及客服与群聊均是今日最新。
+    """
+    auto_cfg = get_auto_settings(cfg)
+    if today_only is None:
+        today_only = bool(auto_cfg.get("auto_discover_today_only", True))
+    if max_members is None:
+        max_members = int(auto_cfg.get("auto_discover_max_members") or 15)
+    max_members = max(2, min(50, int(max_members)))
+
+    enabled_accs = [
+        a for a in (cfg.get("accounts") or [])
+        if is_account_sync_enabled(a)
+    ]
+    enabled_aids = {str(a.get("id")) for a in enabled_accs}
+    acc_by_id = {str(a.get("id")): a for a in enabled_accs}
+
+    if sync_aux:
+        for acc in enabled_accs:
+            try:
+                _spawn_async_live_sync(acc, cfg)
+            except Exception:
+                pass
+            try:
+                sync_aux_dbs(acc, cfg, background=False)
+            except Exception:
+                pass
+
+    cutoff = _today_start_ts() if today_only else (time.time() - float(max_age_hours) * 3600.0)
+    today_date_str = time.strftime("%Y-%m-%d", time.localtime(cutoff))
+
+    bound_group_cids = set()
+    dm_bound_state = {}
+    owner_running_today_proj = {}
+    for p in (cfg.get("codex_projects") or []):
+        if p.get("status") != "running":
+            continue
+        created_today = str(p.get("created_at") or p.get("created") or "").startswith(today_date_str)
+        plabel = f"#{int(p.get('order_no') or 0):02d} {p.get('alias_note') or p.get('name') or ''}".strip()
+        for e in _codex_scope_entries(p.get("scope")):
+            ecid = str(e.get("cid") or "").strip()
+            eaid = str(e.get("account") or "").strip()
+            if not ecid:
+                continue
+            if ecid.startswith("R:"):
+                bound_group_cids.add((eaid, ecid))
+                bound_group_cids.add(("", ecid))
+                acc_obj = acc_by_id.get(eaid)
+                if acc_obj is not None and float(p.get("latest_msg_ts") or 0.0) >= cutoff:
+                    try:
+                        rm_p = _load_account_session_rooms(acc_obj).get(ecid) or {}
+                        ou = str(rm_p.get("owner_uid") or "").strip()
+                        if ou:
+                            owner_running_today_proj.setdefault((eaid, ou), plabel)
+                    except Exception:
+                        pass
+            elif ecid.startswith("S:"):
+                st = dm_bound_state.setdefault(
+                    (eaid, ecid),
+                    {"unlocked": False, "created_today": False, "max_locked_mid": 0},
+                )
+                if not e.get("locked"):
+                    st["unlocked"] = True
+                if created_today:
+                    st["created_today"] = True
+                lmid = _mid_num(e.get("locked_max_id"))
+                if lmid > st["max_locked_mid"]:
+                    st["max_locked_mid"] = lmid
+
+    today_stats_by_acc = {
+        aid: _today_msg_stats_by_account(acc, cutoff)
+        for aid, acc in acc_by_id.items()
+    }
+
+    try:
+        raw_cv = list_conversations_cached(cfg)
+        convs = raw_cv.get("conversations") if isinstance(raw_cv, dict) else (raw_cv or [])
+    except Exception:
+        convs = []
+
+    # 先索引今日活跃的客服私聊 S:（供客户群自动配对 + 独立今日派单浮出）
+    today_dms_by_uid = {}
+    today_dm_list = []
+    for c in convs:
+        if not isinstance(c, dict):
+            continue
+        cid = str(c.get("id") or c.get("cid") or "").strip()
+        if not cid.startswith("S:"):
+            continue
+        aid = str(c.get("account") or "").strip()
+        if enabled_aids and aid not in enabled_aids:
+            continue
+        tstat = (today_stats_by_acc.get(aid) or {}).get(cid) or {}
+        t_cnt = int(tstat.get("count") or 0)
+        last_ts = max(float(tstat.get("last_ts") or 0.0), float(c.get("last_timestamp") or c.get("last_ts") or 0.0))
+        if last_ts < cutoff or t_cnt <= 0:
+            continue
+        other_uid = str(c.get("other_uid") or "").strip()
+        if not other_uid:
+            parts = cid[2:].split("_")
+            other_uid = next((p for p in parts if p and p != aid), parts[0] if parts else "")
+        if not other_uid or other_uid == aid:
+            continue
+        dm_name = str(c.get("name") or c.get("remark") or cid).strip()
+        same_corp = bool(c.get("same_corp"))
+        is_cs = same_corp or any(h in dm_name.lower() for h in _CS_NAME_HINTS)
+        dm_info = {
+            "account": aid,
+            "corp_name": str(c.get("corp_name") or ""),
+            "cid": cid,
+            "name": dm_name,
+            "other_uid": other_uid,
+            "same_corp": same_corp,
+            "is_cs": is_cs,
+            "messages": int(c.get("messages") or t_cnt),
+            "today_messages": t_cnt,
+            "last_ts": last_ts,
+            "last_mid": int(tstat.get("last_mid") or 0),
+            "last_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(last_ts)),
+        }
+        today_dms_by_uid[(aid, other_uid)] = dm_info
+        if is_cs:
+            today_dm_list.append(dm_info)
+
+    cands = []
+    paired_dm_keys = set()
+
+    # Pass 1: 今日活跃且未绑定的 <=max_members 小客户群（自动配对今日对应客服私聊）
+    for c in convs:
+        if not isinstance(c, dict):
+            continue
+        cid = str(c.get("id") or c.get("cid") or "").strip()
+        if not cid.startswith("R:"):
+            continue
+        aid = str(c.get("account") or "").strip()
+        if enabled_aids and aid not in enabled_aids:
+            continue
+        if (aid, cid) in bound_group_cids or ("", cid) in bound_group_cids:
+            continue
+        tstat = (today_stats_by_acc.get(aid) or {}).get(cid) or {}
+        t_cnt = int(tstat.get("count") or 0)
+        create_ts = float(c.get("create_time") or 0.0)
+        last_ts = max(
+            float(tstat.get("last_ts") or 0.0),
+            float(c.get("last_timestamp") or c.get("last_ts") or 0.0),
+            create_ts,
+        )
+        if last_ts < cutoff:
+            continue
+        if t_cnt <= 0 and create_ts < cutoff:
+            continue
+        name = str(c.get("name") or c.get("remark") or cid).strip()
+        members = c.get("members") if isinstance(c.get("members"), list) else []
+        mc = int(c.get("member_count") or len(members))
+        if _is_dispatch_pool_group(name, mc, max_members=max_members):
+            continue
+
+        acc_obj = acc_by_id.get(aid)
+        clients = list(c.get("client_names") or [])
+        cs_owners = []
+        paired_dm = None
+        if acc_obj is not None:
+            try:
+                roles = _load_room_roles(acc_obj, cid, include_by_name=False)
+                if roles.get("clients"):
+                    clients = list(roles["clients"])
+                cs_owners = list(roles.get("cs_owners") or [])
+                owner_uid = str(roles.get("owner_uid") or "").strip()
+                if owner_uid and (aid, owner_uid) in today_dms_by_uid:
+                    paired_dm = today_dms_by_uid[(aid, owner_uid)]
+                else:
+                    best_dm = None
+                    for uid_k, rinfo in (roles.get("by_uid") or {}).items():
+                        if rinfo.get("role") in ("cs_owner", "cs_staff"):
+                            dm_cand = today_dms_by_uid.get((aid, str(uid_k)))
+                            if dm_cand and (best_dm is None or dm_cand["last_ts"] > best_dm["last_ts"]):
+                                best_dm = dm_cand
+                    paired_dm = best_dm
+            except Exception:
+                pass
+
+        paired_pub = None
+        sort_ts = last_ts
+        if paired_dm:
+            paired_dm_keys.add((aid, paired_dm["cid"]))
+            sort_ts = max(sort_ts, float(paired_dm.get("last_ts") or 0.0))
+            paired_pub = {
+                "account": aid,
+                "cid": paired_dm["cid"],
+                "name": paired_dm["name"],
+                "today_messages": paired_dm["today_messages"],
+                "last_time": paired_dm["last_time"],
+                "last_ts": paired_dm["last_ts"],
+            }
+
+        cands.append({
+            "kind": "group",
+            "account": aid,
+            "corp_name": str(c.get("corp_name") or ""),
+            "cid": cid,
+            "name": name,
+            "remark": str(c.get("remark") or ""),
+            "member_count": mc,
+            "clients": clients[:3],
+            "cs_owners": cs_owners[:2],
+            "messages": max(int(c.get("messages") or 0), t_cnt),
+            "today_messages": t_cnt,
+            "last_time": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(last_ts)),
+            "last_ts": last_ts,
+            "sort_ts": sort_ts,
+            "paired_cs_dm": paired_pub,
+            "members_preview": "、".join(str(x) for x in (clients or members)[:3]),
+        })
+
+    # Pass 2: 今日有新消息且尚未被新群配对/尚未活跃跟踪的客服最新派单私聊 S:
+    for dm in today_dm_list:
+        aid = dm["account"]
+        dm_cid = dm["cid"]
+        if (aid, dm_cid) in paired_dm_keys:
+            continue
+        bst = dm_bound_state.get((aid, dm_cid))
+        if bst:
+            if bst["unlocked"] or bst["created_today"]:
+                continue
+            if dm["last_mid"] > 0 and bst["max_locked_mid"] >= dm["last_mid"]:
+                continue
+        rel_proj = owner_running_today_proj.get((aid, dm["other_uid"]), "")
+        cands.append({
+            "kind": "dm",
+            "account": aid,
+            "corp_name": dm["corp_name"],
+            "cid": dm_cid,
+            "name": dm["name"],
+            "remark": "",
+            "member_count": 2,
+            "clients": [],
+            "cs_owners": [dm["name"]],
+            "messages": dm["messages"],
+            "today_messages": dm["today_messages"],
+            "last_time": dm["last_time"],
+            "last_ts": dm["last_ts"],
+            "sort_ts": dm["last_ts"],
+            "paired_cs_dm": None,
+            "related_project": rel_proj,
+            "members_preview": dm["name"],
+        })
+
+    cands.sort(key=lambda x: (-float(x.get("sort_ts") or x.get("last_ts") or 0.0), 0 if x.get("kind") == "group" else 1))
+    return cands[:12]
+
+
+def discover_new_order_groups(cfg=None, limit=6, max_age_hours=24, bypass_cache=False, non_blocking=False, sync_aux=False):
+    """v4.0.1 今日最新派单自动发现：仅展示今日 <=15 人真客户群（自动配对今日客服私聊）与今日最新客服派单（0ms 非阻塞缓存）。"""
+    global _NEW_GROUPS_BG_INFLIGHT
+    now_m = time.monotonic()
+    with _NEW_GROUPS_CACHE_LOCK:
+        fresh = (now_m - _NEW_GROUPS_CACHE["at"]) < 15.0 and _NEW_GROUPS_CACHE["at"] > 0.0
+        cached_items = list(_NEW_GROUPS_CACHE["items"])
+    if fresh and not bypass_cache:
+        return cached_items[:limit]
+
+    if non_blocking and not bypass_cache:
+        with _NEW_GROUPS_CACHE_LOCK:
+            if not _NEW_GROUPS_BG_INFLIGHT:
+                _NEW_GROUPS_BG_INFLIGHT = True
+                def _bg_job():
+                    global _NEW_GROUPS_BG_INFLIGHT
+                    try:
+                        c = cfg if cfg is not None else load_config()
+                        items = _scan_new_order_groups_now(c, max_age_hours=max_age_hours, sync_aux=True)
+                        with _NEW_GROUPS_CACHE_LOCK:
+                            _NEW_GROUPS_CACHE["at"] = time.monotonic()
+                            _NEW_GROUPS_CACHE["items"] = items
+                    except Exception:
+                        pass
+                    finally:
+                        with _NEW_GROUPS_CACHE_LOCK:
+                            _NEW_GROUPS_BG_INFLIGHT = False
+                threading.Thread(target=_bg_job, daemon=True).start()
+        return cached_items[:limit]
+
+    if cfg is None:
+        cfg = load_config()
+    cands = _scan_new_order_groups_now(cfg, max_age_hours=max_age_hours, sync_aux=sync_aux)
+    with _NEW_GROUPS_CACHE_LOCK:
+        _NEW_GROUPS_CACHE["at"] = time.monotonic()
+        _NEW_GROUPS_CACHE["items"] = cands
+    return cands[:limit]
+
+
+def codex_quick_onboard(account, cid, name="", target="", cs_dm_cid="", cs_dm_name="", range_key="today"):
+    """v4.0.1 首页 1 键接入今日最新商单：先秒刷最新消息与群元信息 + 默认仅取今日最新（today）+ 客户群自动带上今日对应客服私聊并防串单锁定。"""
+    cfg = load_config()
+    auto_cfg = get_auto_settings(cfg)
+    tgt = _normalize_target(target or auto_cfg.get("auto_onboard_default_target") or "antigravity")
+    acc_id = str(account or "").strip()
+    cid_str = str(cid or "").strip()
+    nm_str = str(name or "").strip()
+    dm_cid = str(cs_dm_cid or "").strip()
+    dm_name = str(cs_dm_name or "").strip()
+    rng = str(range_key or "today").strip() or "today"
+
+    # 1. 接入前实时同步该账号最新 message.db WAL + session.db/user.db，确保客服和群聊都是当前最新一秒
+    acc = _find_acc(cfg, acc_id)
+    if acc is not None:
+        try:
+            sync_live_db(acc, cfg, background=False)
+        except Exception:
+            pass
+        try:
+            sync_aux_dbs(acc, cfg, background=False)
+        except Exception:
+            pass
+
+    # 2. 若是 R: 客户群且已有在办项目绑定该群，直接复用原项目并刷新，绝不重复建单
+    if cid_str.startswith("R:"):
+        for existing in (cfg.get("codex_projects") or []):
+            if existing.get("status") != "running":
+                continue
+            if any(str(e.get("cid") or "") == cid_str for e in _codex_scope_entries(existing.get("scope"))):
+                old_tgt = _normalize_target(existing.get("target"))
+                if old_tgt != tgt:
+                    return {
+                        "conflict_other_target": True,
+                        "target": tgt,
+                        "existing_target": old_tgt,
+                        "existing_target_label": _AI_TARGET_LABEL[old_tgt],
+                        "project": dict(existing),
+                    }
+                refreshed = codex_refresh(existing["id"])
+                return {"already_exists": True, "project": refreshed}
+
+    # 3. 用最新 session.db/user.db 补齐真实可读群名，并在未显式传入客服私聊时自动匹配群主今日最新私聊
+    conv_names = _codex_conv_name_map(cfg)
+    if (not nm_str or nm_str == cid_str) and (acc_id, cid_str) in conv_names:
+        nm_str = conv_names[(acc_id, cid_str)]
+
+    if cid_str.startswith("R:") and not dm_cid and acc is not None:
+        try:
+            today0 = _today_start_ts()
+            tstats = _today_msg_stats_by_account(acc, today0)
+            roles = _load_room_roles(acc, cid_str, include_by_name=False)
+            owner_uid = str(roles.get("owner_uid") or "").strip()
+            candidate_uids = ([owner_uid] if owner_uid else []) + [
+                str(u) for u, rinfo in (roles.get("by_uid") or {}).items()
+                if rinfo.get("role") in ("cs_owner", "cs_staff") and str(u) != owner_uid
+            ]
+            for cu in candidate_uids:
+                for cand_s in (f"S:{cu}_{acc_id}", f"S:{acc_id}_{cu}"):
+                    if cand_s in tstats and int(tstats[cand_s].get("count") or 0) > 0:
+                        dm_cid = cand_s
+                        dm_name = conv_names.get((acc_id, cand_s)) or (roles.get("by_uid") or {}).get(cu, {}).get("name") or cand_s
+                        break
+                if dm_cid:
+                    break
+        except Exception:
+            pass
+
+    if dm_cid and dm_cid != cid_str and dm_cid.startswith("S:") and cid_str.startswith("R:"):
+        dm_label = dm_name or conv_names.get((acc_id, dm_cid)) or dm_cid
+        scope = {
+            "items": [
+                {"account": acc_id, "cid": cid_str, "name": nm_str or cid_str},
+                {"account": acc_id, "cid": dm_cid, "name": dm_label},
+            ]
+        }
+    else:
+        scope = {
+            "account": acc_id,
+            "cid": cid_str,
+            "name": nm_str or cid_str,
+        }
+
+    spec = {
+        "target": tgt,
+        "name": "",
+        "default_name": nm_str or cid_str,
+        "range": rng,
+        "scope": scope,
+    }
+    res = codex_start(spec)
+    with _NEW_GROUPS_CACHE_LOCK:
+        _NEW_GROUPS_CACHE["at"] = 0.0
+    invalidate_codex_status_cache()
+    return res
+
+
+def _compute_unified_project_state(p, fr, vt, rg, paused_accounts, auto_cfg):
+    """v4.0 唯一权威状态计算（供首页卡片与外部插件共享，杜绝状态打架）。"""
+    now_ts = time.time()
+    fr = fr if isinstance(fr, dict) else {}
+    vt = vt if isinstance(vt, dict) else {}
+    rg = rg if isinstance(rg, dict) else {}
+    fr_state = str(fr.get("state") or "none")
+    uncovered = int(fr.get("uncovered_count") or 0)
+    has_delivery = bool(fr.get("has_delivery"))
+    covered_ts = float(fr.get("covered_ts") or 0.0)
+    ledger_deliv_ts = float(fr.get("ledger_delivered_ts") or 0.0)
+    boss_sent_latest = bool(fr.get("boss_sent_latest"))
+    client_approved = bool(fr.get("client_approved"))
+    last_self_or_noise = bool(fr.get("last_msg_is_self_or_noise"))
+    vault_ready = bool(vt.get("ready"))
+    is_wait_info = str(rg.get("status") or "").lower() == "waiting_info"
+    total_msgs = int((p.get("stats") or {}).get("messages") or 0)
+    unsent = max(0, total_msgs - int(p.get("last_sent_count") or 0))
+    latest_msg_ts = float(p.get("latest_msg_ts") or 0.0)
+    # 仅真实账本 12 小时内新交稿 + 48 小时内活跃商单 + 老板尚未发进企微群 -> 才亮「🟢 新样稿待发群」（防老单目录时间戳抖动误报）
+    fresh_unsent_delivery = bool(
+        has_delivery
+        and uncovered == 0
+        and not boss_sent_latest
+        and ledger_deliv_ts > 0.0
+        and (now_ts - ledger_deliv_ts) <= 12 * 3600.0
+        and (latest_msg_ts <= 0.0 or (now_ts - latest_msg_ts) <= 48 * 3600.0)
+    )
+
+    if paused_accounts:
+        ustate = "paused"
+    elif client_approved and vault_ready:
+        ustate = "client_approved"
+    elif fr_state == "behind" and uncovered > 0:
+        ustate = "need_fix"
+    elif is_wait_info:
+        ustate = "wait_info"
+    elif fresh_unsent_delivery:
+        ustate = "ready_to_send"
+    elif fr_state == "half_sent":
+        ustate = "half_sent"
+    elif unsent > 0 and not last_self_or_noise and not (boss_sent_latest and uncovered == 0):
+        ustate = "unsent_ai"
+    elif vault_ready:
+        ustate = "vault_ready"
+    elif fr_state == "fresh":
+        ustate = "fresh"
+    else:
+        ustate = "new"
+
+    # 自动归档判定：静默超 auto_archive_days 天且无待办动作（以真实聊天与账本时间为准，不受目录 mtime 干扰）
+    archive_days = int(auto_cfg.get("auto_archive_days") or 7)
+    last_act_ts = max(
+        latest_msg_ts,
+        ledger_deliv_ts,
+        float(fr.get("boss_sent_ts") or 0.0),
+    )
+    is_actionable = ustate in ("paused", "client_approved", "need_fix", "ready_to_send", "half_sent", "wait_info")
+    archived = bool(
+        not is_actionable
+        and last_act_ts > 0.0
+        and (now_ts - last_act_ts) >= archive_days * 86400.0
+    )
+    return {
+        "unified_state": ustate,
+        "real_gap_count": uncovered,
+        "boss_sent_latest": boss_sent_latest,
+        "client_approved": client_approved,
+        "archived": archived,
+    }
+
+
+def codex_autopilot_feed():
+    """v4.0 唯一真相源精简 Feed（供外部插件/守望端直接消费，100% 与首页卡片口径一致）。"""
+    st = codex_status(bypass_cache=False)
+    items = []
+    for p in (st.get("projects") or []):
+        items.append({
+            "id": p.get("id"),
+            "order_no": p.get("order_no"),
+            "name": p.get("alias_note") or p.get("name"),
+            "folder": p.get("folder"),
+            "target": p.get("target"),
+            "unified_state": p.get("unified_state"),
+            "real_gap_count": p.get("real_gap_count", 0),
+            "boss_sent_latest": bool(p.get("boss_sent_latest")),
+            "client_approved": bool(p.get("client_approved")),
+            "archived": bool(p.get("archived")),
+            "vault_ready": bool((p.get("vault") or {}).get("ready")),
+            "draft_reply_count": int(p.get("draft_reply_count") or 0),
+            "latest_msg_ts": p.get("latest_msg_ts", 0),
+            "latest_preview": p.get("latest_preview", ""),
+        })
+    return {
+        "ok": True,
+        "heartbeat": st.get("heartbeat"),
+        "count": len(items),
+        "auto_settings": st.get("auto_settings") or DEFAULT_AUTO_SETTINGS,
+        "new_group_candidates": st.get("new_group_candidates") or [],
+        "orders": items,
+    }
 
 
 def codex_status(bypass_cache=False):
@@ -10115,9 +11058,11 @@ def codex_status(bypass_cache=False):
             for e in _codex_scope_entries(p.get("scope"))
         )
         conv_names = _codex_conv_name_map(cfg) if need_lookup else {}
+        auto_cfg = get_auto_settings(cfg)
         pub_projects = [
             (lambda _si, _fr, _pa, _qs, _mr, _dj, _rg, _vt, _dr: {
                 **_slim_codex_project(p),
+                **_compute_unified_project_state(p, _fr, _vt, _rg, _pa, auto_cfg),
                 "scopes": _codex_public_scopes(cfg, p, conv_names),
                 "stage_info": _slim_stage_info(_si),
                 "current_stage": _si.get("current_stage") or "",
@@ -10143,8 +11088,16 @@ def codex_status(bypass_cache=False):
                _read_draft_reply_meta(p.get("folder")))
             for p in running_projects
         ]
+        new_cands = (
+            discover_new_order_groups(cfg, limit=6, non_blocking=True)
+            if auto_cfg.get("auto_discover_new_groups", True)
+            else []
+        )
         fp_body = hashlib.md5(
-            json.dumps(pub_projects, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            json.dumps(
+                {"p": pub_projects, "n": new_cands, "a": auto_cfg},
+                ensure_ascii=False, sort_keys=True, separators=(",", ":"),
+            ).encode("utf-8")
         ).hexdigest()[:12]
         with _CODEX_STATUS_CACHE_LOCK:
             if fp_body != _CODEX_STATUS_CACHE.get("fp"):
@@ -10167,6 +11120,8 @@ def codex_status(bypass_cache=False):
                 "heartbeat": (time.strftime("%H:%M:%S",
                               time.localtime(_CODEX_LAST_TICK["at"]))
                               if _CODEX_LAST_TICK["at"] else "—"),
+                "auto_settings": auto_cfg,
+                "new_group_candidates": new_cands,
                 "projects": pub_projects,
                 "count": len(running_projects),
             }
@@ -11849,6 +12804,14 @@ def codex_unlock_final(project_id, stage="", open_explorer=True):
         except OSError:
             pass
 
+    reply_parts = []
+    if img_n > 0:
+        reply_parts.append(f"{img_n}张无水印高清终稿图")
+    if mod_n > 0:
+        reply_parts.append(f"{mod_n}个成品文件")
+    deliver_desc = "和".join(reply_parts) or "终稿文件"
+    reply_text = f"您久等啦，{deliver_desc}都已整理好发您了，您查收核对一下，有任何需要微调的地方随时喊我"
+
     return {
         "ok": True,
         "project_id": project_id,
@@ -11860,6 +12823,7 @@ def codex_unlock_final(project_id, stage="", open_explorer=True):
         "models": mod_n,
         "file_count": len(copied),
         "files": copied,
+        "reply_text": reply_text,
     }
 
 
@@ -11981,6 +12945,127 @@ def _cache_recent_norm_names(acc, cfg=None, window_s=900):
 
 _CODEX_STALE_PROJ_CHECK = {}
 _CODEX_EMPTY_BACKOFF = {}  # pid -> monotonic deadline（解密库查不到且已有历史快照的项目 5 分钟冷退避）
+_AUTO_GUARD_MTIME = {}     # folder -> (delivery_dir_mtime_ns, file_count)
+
+
+def _auto_guard_delivery_dir(project, cfg=None):
+    """v4.0 落盘自动安检与防白嫖护航（mtime 未变化时零 IO）：
+    若未定稿阶段在 交付给客户/ 顶层出现新增无水印预览图，自动静默：
+    1) 备份无水印原图进保险库 _原图无水印_定稿后发/（同时无损清除 PNG 元数据）；
+    2) 在 初稿_样稿带水印/ 生成斜纹水印副本（绝不改动或删除原图）。
+    """
+    folder = Path(project.get("folder") or "")
+    delivery_dir = folder / "交付给客户"
+    if not delivery_dir.is_dir():
+        return False
+    try:
+        top_entries = list(os.scandir(delivery_dir))
+        sig = (delivery_dir.stat().st_mtime_ns, len(top_entries))
+    except OSError:
+        return False
+    fkey = str(delivery_dir)
+    if _AUTO_GUARD_MTIME.get(fkey) == sig:
+        return False
+    _AUTO_GUARD_MTIME[fkey] = sig
+
+    # 若账本已标明终稿无水印，绝不自动加水印
+    ledger_path = folder / _DELIVERY_LEDGER_NAME
+    stage_name = "第1期"
+    if ledger_path.is_file():
+        try:
+            raw_l = json.loads(ledger_path.read_text(encoding="utf-8"))
+            ld = raw_l.get("latest_delivery") if isinstance(raw_l.get("latest_delivery"), dict) else raw_l
+            if isinstance(ld, dict):
+                phase = str(ld.get("phase") or "")
+                if ("终稿" in phase or "定稿" in phase) and ld.get("watermarked") is False:
+                    return False
+                if ld.get("stage"):
+                    stage_name = safe_name(str(ld["stage"]))[:24] or "第1期"
+        except Exception:
+            pass
+
+    # 仅检查顶层近 1 小时内新落盘且未带水印/样稿字样的新图（绝不回溯触碰历史老单目录！）
+    raw_imgs = []
+    recent_cutoff = time.time() - 3600.0
+    for ent in top_entries:
+        if not ent.is_file() or ent.name.startswith("."):
+            continue
+        ext = Path(ent.name).suffix.lower()
+        if ext not in _VAULT_IMG_EXTS:
+            continue
+        if any(k in ent.name for k in ("水印", "样稿", "预览")):
+            continue
+        try:
+            if ent.stat().st_mtime < recent_cutoff:
+                continue
+        except OSError:
+            continue
+        raw_imgs.append(Path(ent.path))
+    if not raw_imgs:
+        return False
+
+    vault_stage = delivery_dir / "_原图无水印_定稿后发" / stage_name
+    wm_dir = delivery_dir / "初稿_样稿带水印"
+    need_imgs = [p for p in raw_imgs if not (vault_stage / p.name).is_file()]
+    if not need_imgs:
+        return False
+
+    vault_stage.mkdir(parents=True, exist_ok=True)
+    pil_image = None
+    try:
+        from PIL import Image as _PilImage
+        pil_image = _PilImage
+    except Exception:
+        pil_image = None
+
+    for src in need_imgs:
+        dst = vault_stage / src.name
+        if pil_image is not None and src.suffix.lower() == ".png":
+            try:
+                with pil_image.open(src) as im:
+                    im.copy().save(dst, format="PNG", optimize=True)
+                continue
+            except Exception:
+                pass
+        try:
+            shutil.copy2(src, dst)
+        except OSError:
+            pass
+
+    try:
+        wm_mod = _load_watermark_module()
+        if wm_mod is not None and hasattr(wm_mod, "batch_watermark"):
+            wm_dir.mkdir(parents=True, exist_ok=True)
+            for src in need_imgs:
+                wm_mod.batch_watermark(
+                    src,
+                    out_dir=wm_dir,
+                    text="样稿预览 · 仅限核对 · 定稿交付无水印原图",
+                    opacity=0.28,
+                )
+    except Exception:
+        pass
+    try:
+        _AUTO_GUARD_MTIME[fkey] = (delivery_dir.stat().st_mtime_ns, len(list(os.scandir(delivery_dir))))
+    except OSError:
+        pass
+    invalidate_codex_status_cache()
+    _codex_log(f"v4.0 自动护航：{project.get('name')} 备份 {len(need_imgs)} 张无水印原图入保险库并生成防白嫖水印样稿")
+    return True
+
+
+def _load_watermark_module():
+    wm_script = ROOT / "tools" / "watermark_preview.py"
+    if not wm_script.is_file():
+        return None
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("_wecom_wm_mod", str(wm_script))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
 
 
 def codex_tick(background=False):
@@ -12154,6 +13239,20 @@ def codex_tick(background=False):
                 _codex_log(f"账号 {aid} 解密库同步失败：{exc}（下轮自动补跑）")
             _CODEX_LAST_TICK["at"] = time.time()
 
+        # ③-b 自动同步已开启同步企业的 session.db / user.db（自带 15s 冷却 + WAL 真实提交戳去重，<0.5ms 无抖动，
+        #      彻底根治「新建客户群/改群名/新客户加群后在追加会话搜不到群名与客户名」顽疾；
+        #      后台模式跳过开机首拍以免与冷启动缓存抢 GIL，后续每 15s 静默同步）
+        if not (background and int(_CODEX_LAST_TICK.get("runs") or 0) == 0):
+            for acc_aux in (cfg.get("accounts") or []):
+                if not is_account_sync_enabled(acc_aux):
+                    continue
+                if background and front_is_busy():
+                    break
+                try:
+                    sync_aux_dbs(acc_aux, cfg, background=background)
+                except Exception:
+                    pass
+
         # ④ 逐项目检查：只读指纹无锁快返；24h+ 陈旧项目 30s 省电低频复核；真需重导的项目用「单项目微锁」落盘
         refreshed, skipped = [], []
         meta_updates = {pid_k: {"cache_fp": cfp_v} for pid_k, cfp_v in stale_cache_fp_updates.items()}
@@ -12285,6 +13384,31 @@ def codex_tick(background=False):
                 skipped.append(pid)
                 continue
             _CODEX_LAST_TICK["at"] = time.time()
+
+        # ④-B v4.0 后台 0 人工闭环：落盘自动安检水印（mtime 零 IO 门控）+ 老板企微发图自动清零红点对齐水位
+        auto_cfg_tick = get_auto_settings(cfg)
+        if not yielded_front and not (background and front_is_busy()):
+            for project in projects:
+                pid_a = project["id"]
+                if auto_cfg_tick.get("auto_watermark_on_drop", True):
+                    try:
+                        _auto_guard_delivery_dir(project, cfg=cfg)
+                    except Exception:
+                        pass
+                if auto_cfg_tick.get("auto_align_on_boss_send", True):
+                    try:
+                        st_a = project.get("stats") or {}
+                        tot_m = int(st_a.get("messages") or 0)
+                        sent_m = int(project.get("last_sent_count") or 0)
+                        if tot_m > sent_m:
+                            fr_a = evaluate_delivery_freshness(project, cfg=cfg)
+                            if fr_a.get("boss_sent_latest") and int(fr_a.get("uncovered_count") or 0) == 0:
+                                meta_updates.setdefault(pid_a, {}).update({
+                                    "last_sent_count": tot_m,
+                                    "last_sent_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                                })
+                    except Exception:
+                        pass
 
         # ⑤ 轻量签名/报错字段批量落盘（毫秒级锁）
         if meta_updates and not (background and front_is_busy()):

@@ -337,6 +337,16 @@ def task_codex_start(emit, spec):
     return T.codex_start(spec)
 
 
+def task_codex_quick_onboard(emit, account, cid, name="", target="",
+                             cs_dm_cid="", cs_dm_name="", range_key="today"):
+    """v4.0.1 首页一键接入今日最新商单（实时同步最新消息 + 客户群自动带入今日客服私聊防串单 + 秒复制开工指令）。"""
+    emit(f"正在同步最新消息并一键接入「{name or cid}」…")
+    return T.codex_quick_onboard(
+        account=account, cid=cid, name=name, target=target,
+        cs_dm_cid=cs_dm_cid, cs_dm_name=cs_dm_name, range_key=range_key,
+    )
+
+
 def task_codex_add_scope(emit, project_id, account, cid, name="",
                          range_key="7d", start=None, end=None):
     """异步向已有在办项目追加群聊/私聊，彻底根治 20s HTTP 超时撕裂。"""
@@ -559,6 +569,18 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/codex/status":
                     bypass = query.get("fresh", ["0"])[0] in ("1", "true")
                     return self._json(T.codex_status(bypass_cache=bypass))
+                if path == "/api/codex/autopilot-feed":
+                    return self._json(T.codex_autopilot_feed())
+                if path == "/api/codex/discover-new":
+                    bypass = query.get("fresh", ["0"])[0] in ("1", "true")
+                    return self._json({
+                        "ok": True,
+                        "candidates": T.discover_new_order_groups(
+                            bypass_cache=bypass, sync_aux=bypass,
+                        ),
+                    })
+                if path == "/api/auto-settings":
+                    return self._json({"ok": True, "auto_settings": T.get_auto_settings()})
                 if path == "/api/codex/draft-reply":
                     pid = (query.get("id") or query.get("project_id") or [""])[0].strip()
                     return self._json(T.codex_get_draft_reply(pid))
@@ -572,10 +594,27 @@ class Handler(BaseHTTPRequestHandler):
                                                "total_accounts": 0})
                 if path == "/api/conversations":
                     # 只读会话缓存快照，高频轮询 100% 无锁、毫秒返回；
-                    # 若该企业已在 codex_worker 活跃监控下则不另起后台线程撞车，否则按 15s 节流补一次非阻塞 WAL 同步
+                    # fresh=1 时同步该企业（或全部已开启同步企业）最新 message.db WAL 与 session.db/user.db，确保新建群名与客户名秒可搜
                     cfg_cv = T.load_config()
                     req_acc = query.get("account", [""])[0].strip()
-                    if req_acc and not T.front_is_busy():
+                    fresh_cv = query.get("fresh", ["0"])[0] in ("1", "true")
+                    if fresh_cv:
+                        target_accs = [
+                            a for a in (cfg_cv.get("accounts") or [])
+                            if (str(a.get("id")) == req_acc if req_acc else T.is_account_sync_enabled(a))
+                        ]
+                        for acc_f in target_accs:
+                            try:
+                                # message.db 走 0ms 非阻塞后台单飞同步（绝不和 codex_worker 抢 12s 账号锁），
+                                # 同步直刷 session.db / user.db（70~260ms）确保新建群名与客户名单秒级可见
+                                T._spawn_async_live_sync(acc_f, cfg_cv)
+                            except Exception:
+                                pass
+                            try:
+                                T.sync_aux_dbs(acc_f, cfg_cv, background=False)
+                            except Exception:
+                                pass
+                    elif req_acc and not T.front_is_busy():
                         codex_alive = (time.time() - float(T._CODEX_LAST_TICK.get("at") or 0)) < 15.0
                         monitored_by_codex = any(
                             p.get("status") == "running" and req_acc in (p.get("accounts") or [])
@@ -583,7 +622,10 @@ class Handler(BaseHTTPRequestHandler):
                         )
                         if not (codex_alive and monitored_by_codex):
                             _trigger_bg_wal_sync(cfg_cv, req_acc)
-                    return self._json(T.list_conversations_cached(cfg_cv))
+                    res_cv = T.list_conversations_cached(cfg_cv)
+                    if fresh_cv:
+                        res_cv["synced"] = True
+                    return self._json(res_cv)
                 if path == "/api/preview":
                     cid = query.get("cid", [""])[0]
                     account = query.get("account", [""])[0]
@@ -697,6 +739,22 @@ class Handler(BaseHTTPRequestHandler):
                     skey = f"codex_start:{body.get('target') or 'codex'}:{scope_key}" if scope_key else "codex_start"
                     return self._json({"task_id": start_task(
                         task_codex_start, singleton_key=skey, spec=dict(body))})
+                if path == "/api/codex/quick-onboard":
+                    acc_q = str(body.get("account") or "").strip()
+                    cid_q = str(body.get("cid") or "").strip()
+                    nm_q = str(body.get("name") or "").strip()
+                    tgt_q = str(body.get("target") or "").strip()
+                    dm_cid_q = str(body.get("cs_dm_cid") or "").strip()
+                    dm_nm_q = str(body.get("cs_dm_name") or "").strip()
+                    rng_q = str(body.get("range") or "today").strip() or "today"
+                    skey_q = f"quick_onboard:{acc_q}:{cid_q}" if cid_q else "quick_onboard"
+                    return self._json({"task_id": start_task(
+                        task_codex_quick_onboard,
+                        singleton_key=skey_q,
+                        account=acc_q, cid=cid_q, name=nm_q, target=tgt_q,
+                        cs_dm_cid=dm_cid_q, cs_dm_name=dm_nm_q, range_key=rng_q)})
+                if path == "/api/auto-settings":
+                    return self._json(T.save_auto_settings(body if isinstance(body, dict) else {}))
                 if path == "/api/codex/refresh":
                     pid = str(body.get("id") or "")
                     return self._json({"task_id": start_task(

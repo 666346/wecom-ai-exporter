@@ -433,21 +433,8 @@ def set_sync(enabled):
 # ---------------------------------------------------------------- HTTP
 
 def _boost_http_thread_priority():
-    """在 BelowNormal 后台进程内把 HTTP 监听与请求线程提至等效 Normal（优先级 8），
-    确保 Blender/渲染满载 CPU 时 /api/health 与前端点击依然毫秒响应，而后台同步线程继续礼让前台。"""
-    if sys.platform != "win32":
-        return
-    try:
-        import ctypes
-        from ctypes import wintypes
-        THREAD_PRIORITY_HIGHEST = 2
-        k32 = ctypes.windll.kernel32
-        k32.GetCurrentThread.restype = wintypes.HANDLE
-        k32.SetThreadPriority.argtypes = [wintypes.HANDLE, ctypes.c_int]
-        k32.SetThreadPriority.restype = wintypes.BOOL
-        k32.SetThreadPriority(k32.GetCurrentThread(), THREAD_PRIORITY_HIGHEST)
-    except Exception:
-        pass
+    """进程已保持 NORMAL 优先级，HTTP 线程保持 NORMAL 即可，不再拔高至 HIGHEST 抢占企业微信等前台窗口。"""
+    return None
 
 
 class Server(ThreadingHTTPServer):
@@ -583,7 +570,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self._json({"ok": True, "auto_settings": T.get_auto_settings()})
                 if path == "/api/codex/draft-reply":
                     pid = (query.get("id") or query.get("project_id") or [""])[0].strip()
-                    return self._json(T.codex_get_draft_reply(pid))
+                    trk = (query.get("track") or ["auto"])[0].strip()
+                    frc = (query.get("force") or ["0"])[0].strip() in ("1", "true")
+                    return self._json(T.codex_get_draft_reply(pid, track=trk, force=frc))
                 if path == "/api/status":
                     # 100% 只读后台已算好的内存快照：HTTP 线程零 stat / 零子进程
                     with _STATUS_LOCK:
@@ -766,6 +755,14 @@ class Handler(BaseHTTPRequestHandler):
                 if path == "/api/codex/rename-note":
                     return self._json(T.codex_rename_note(
                         body.get("id") or "", body.get("alias_note") or ""))
+                if path == "/api/codex/launch-ai":
+                    return self._json(T.codex_launch_ai(
+                        body.get("id") or "",
+                        target=str(body.get("target") or ""),
+                        prompt=str(body.get("prompt") or ""),
+                        auto_send=bool(body.get("auto_send", True)),
+                        focus_window=bool(body.get("focus_window", True)),
+                    ))
                 if path == "/api/codex/mark-sent":
                     return self._json(T.codex_mark_sent(
                         body.get("id") or "", body.get("count")))
@@ -842,19 +839,54 @@ class Handler(BaseHTTPRequestHandler):
                             watermarked=bool(body.get("watermarked", True)),
                             delivery_subdir=str(body.get("delivery_subdir") or ""),
                         ))
+                if path == "/api/codex/dismiss-candidate":
+                    return self._json(T.dismiss_new_candidate(
+                        body.get("account") or "",
+                        body.get("cid") or "",
+                        last_mid=body.get("last_mid") or 0,
+                    ))
+                if path == "/api/codex/merge-cs-dm":
+                    with T.front_busy():
+                        return self._json(T.codex_merge_cs_dm(
+                            body.get("project_id") or body.get("id") or "",
+                            account=str(body.get("account") or ""),
+                            cid=str(body.get("cid") or ""),
+                            target_mid=body.get("mid") or body.get("target_mid") or 0,
+                        ))
+                if path == "/api/codex/open-vault":
+                    return self._json(T.codex_open_vault(
+                        body.get("project_id") or body.get("id") or "",
+                        stage=str(body.get("stage") or ""),
+                    ))
                 if path == "/api/codex/unlock-final":
                     with T.front_busy():
                         res_uf = T.codex_unlock_final(
                             body.get("project_id") or body.get("id") or "",
                             stage=str(body.get("stage") or ""),
                             open_explorer=bool(body.get("open_explorer", True)),
+                            open_only_if_unlocked=bool(body.get("open_only_if_unlocked", False)),
                         )
                         T.invalidate_delivery_dir_cache()
                         T.invalidate_codex_status_cache()
                         return self._json(res_uf)
                 if path == "/api/codex/draft-reply":
                     return self._json(T.codex_get_draft_reply(
-                        body.get("project_id") or body.get("id") or ""
+                        body.get("project_id") or body.get("id") or "",
+                        track=str(body.get("track") or "auto"),
+                        force=bool(body.get("force", False)),
+                    ))
+                if path == "/api/codex/set-pacing":
+                    return self._json(T.codex_set_pacing(
+                        body.get("project_id") or body.get("id") or "",
+                        tier=str(body.get("tier") or ""),
+                        send_now=bool(body.get("send_now", False)),
+                        offset_minutes=body.get("offset_minutes"),
+                    ))
+                if path == "/api/codex/deliver-bundle":
+                    return self._json(T.codex_deliver_bundle(
+                        body.get("project_id") or body.get("id") or "",
+                        force=bool(body.get("force", False)),
+                        open_explorer=bool(body.get("open_explorer", True)),
                     ))
                 if path == "/api/codex/transfer":
                     pid = str(body.get("id") or "")
@@ -948,6 +980,14 @@ class Handler(BaseHTTPRequestHandler):
                         with _STATUS_LOCK:
                             _STATUS_CACHE.update({"at": time.time(), "data": res["status"]})
                     return self._json(res)
+                if path == "/api/account/retire":
+                    aid = str(body.get("account") or body.get("id") or "").strip()
+                    res = T.retire_account(aid)
+                    log(f"[ui] 已移出旧企业 {aid}（后续若重新登录发消息将自动加回）")
+                    if res.get("status"):
+                        with _STATUS_LOCK:
+                            _STATUS_CACHE.update({"at": time.time(), "data": res["status"]})
+                    return self._json(res)
                 if path == "/api/open-folder":
                     return self._json(T.open_folder(body.get("path") or ""))
                 if path == "/api/prune-cache":
@@ -1025,7 +1065,7 @@ def codex_worker():
                     _last_skip_msg = reason
                     _last_skip_at = now_m
             elif any(
-                v.get("method") not in (None, "unchanged")
+                v.get("method") not in (None, "unchanged", "wal_noop", "checkpoint_noop", "checkpoint_cooldown")
                 for v in (outcome.get("accounts") or {}).values()
                 if isinstance(v, dict)
             ):

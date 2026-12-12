@@ -62,14 +62,17 @@ def merge_committed_pages(main, wal, page_size=4096):
         return main
     if committed_size > main_available + len(committed):
         raise ValueError('WAL commit grows across missing pages')
-    output = bytearray()
-    for number in range(1, committed_size + 1):
-        page = committed.get(number)
-        if page is None:
-            if number > main_available:
-                raise ValueError('WAL commit is missing a new page')
-            page = main[(number - 1) * page_size:number * page_size]
-        output.extend(page)
+    copy_pages = min(committed_size, main_available)
+    output = bytearray(committed_size * page_size)
+    if copy_pages > 0:
+        output[:copy_pages * page_size] = main[:copy_pages * page_size]
+    for number in range(copy_pages + 1, committed_size + 1):
+        if number not in committed:
+            raise ValueError('WAL commit is missing a new page')
+    for number, page in committed.items():
+        if 1 <= number <= committed_size:
+            off = (number - 1) * page_size
+            output[off:off + page_size] = page
     return bytes(output)
 
 
@@ -81,7 +84,7 @@ def _metadata(path):
         return None
 
 
-def read_snapshot(source, attempts=3, reader=None):
+def read_snapshot(source, attempts=3, reader=None, wal_reader=None):
     """Retry a changing pair; never silently publish a main-only fallback."""
     source = os.fspath(source)
     wal_path = source + '-wal'
@@ -89,11 +92,12 @@ def read_snapshot(source, attempts=3, reader=None):
         def reader(path):
             with open(path, 'rb') as handle:
                 return handle.read()
+    w_reader = wal_reader or reader
     for _ in range(attempts):
         before = (_metadata(source), _metadata(wal_path))
         main = reader(source)
         try:
-            wal = reader(wal_path)
+            wal = w_reader(wal_path)
         except FileNotFoundError:
             wal = b''
         after = (_metadata(source), _metadata(wal_path))

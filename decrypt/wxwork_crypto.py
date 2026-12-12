@@ -142,11 +142,11 @@ def verify_key(raw_key, page1):
         return False
 
 
-def decrypt_database(db_path, out_path, raw_key, *, reader=None):
+def decrypt_database(db_path, out_path, raw_key, *, reader=None, wal_reader=None, out_page_sigs=None):
     """Decrypt a stable committed snapshot; retain the old output on any failure."""
     if Path(db_path).resolve() == Path(out_path).resolve():
         raise ValueError("source and output database must be different")
-    data = read_snapshot(db_path, reader=reader)
+    data = read_snapshot(db_path, reader=reader, wal_reader=wal_reader)
     if len(data) < PAGE_SZ or len(data) % PAGE_SZ:
         raise ValueError("Incomplete database page; refusing to pad ciphertext")
     plain = data.startswith(SQLITE_HDR)
@@ -172,6 +172,12 @@ def decrypt_database(db_path, out_path, raw_key, *, reader=None):
             stream.flush()
         validate_database(tmp)
         os.replace(tmp, out_path)
+        if out_page_sigs is not None:
+            mv_src = memoryview(data)
+            out_page_sigs[:] = [
+                hashlib.blake2b(mv_src[off:off + PAGE_SZ], digest_size=12).digest()
+                for off in range(0, len(data), PAGE_SZ)
+            ]
     finally:
         if os.path.exists(tmp):
             os.unlink(tmp)

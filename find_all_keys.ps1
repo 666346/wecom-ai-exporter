@@ -4,9 +4,16 @@
 # 只读内存与库文件；结果写入 decrypt/windows/wxwork_keys.json (已被 .gitignore 忽略)
 # 用法: powershell -NoProfile -ExecutionPolicy Bypass -File find_all_keys.ps1 [-Wide]
 #       -Wide 会额外扫描非私有/只读/可执行内存页（慢，用于找历史登录账号的 key）
-param([switch]$Wide)
+param([switch]$Wide, [string]$TargetAccounts = "")
 # -File 方式传开关在部分宿主会被吞掉，额外支持环境变量
 if ($env:WECOM_WIDE_SCAN -eq '1') { $Wide = $true }
+if (-not $TargetAccounts -and $env:WECOM_TARGET_ACCOUNTS) { $TargetAccounts = $env:WECOM_TARGET_ACCOUNTS }
+$targetFilter = @{}
+if ($TargetAccounts) {
+    foreach ($tid in ($TargetAccounts -split '[,;\s]+' | Where-Object { $_ })) {
+        $targetFilter[$tid.Trim()] = $true
+    }
+}
 $ErrorActionPreference = 'Continue'
 # PowerShell 5.1 默认按 OEM/GBK 输出到管道，Python 侧按 UTF-8 解码会乱码
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}
@@ -232,6 +239,7 @@ foreach ($f in (Get-ChildItem $root -Filter message.db -Recurse -Depth 3 -ErrorA
         $fsr.Close()
         $rel = $f.FullName.Substring($root.Length).TrimStart('\')
         $account = ($rel -split '\\')[0]
+        if ($targetFilter.Count -gt 0 -and -not $targetFilter.ContainsKey($account)) { continue }
         $targets += [pscustomobject]@{
             Account = $account
             Path    = $f.FullName

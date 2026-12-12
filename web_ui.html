@@ -432,7 +432,7 @@ body{display:flex;flex-direction:column}
   font-weight:700;color:#fff;flex:none;letter-spacing:.2px}
 .oc-tgt.purple{background:#7c3aed}
 .oc-tgt.blue{background:#2563eb}
-.oc-name{font-size:14.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+.oc-name{font-size:14.5px;font-weight:700;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
 .oc-client{font-size:12px;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 .oc-edit{border:0;background:transparent;cursor:pointer;font-size:12px;padding:1px 3px;color:#94a3b8;flex:none;line-height:1}
 .oc-edit:hover{color:#1d4ed8}
@@ -447,10 +447,19 @@ body{display:flex;flex-direction:column}
 .oc-pill.st-vault{background:#ecfdf5;border-color:#6ee7b7;color:#065f46}
 .oc-pill.st-fresh{background:#f0fdf4;border-color:#bbf7d0;color:#15803d}
 .oc-pill.st-paused{background:#f1f5f9;border-color:#cbd5e1;color:#475569}
-.oc-r2{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+.oc-r2{display:flex;flex-direction:column;gap:4px;min-width:0;
   background:#f8fafc;border:1px solid #eef2f6;border-radius:8px;padding:6px 10px}
+.oc-r2-main{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
 .oc-msg{font-size:12px;color:#334155;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
 .oc-msg.empty{color:#94a3b8}
+.oc-msg-cli{color:#64748b;font-size:11.5px;margin-left:6px}
+.oc-r2-cs{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;
+  padding-top:4px;border-top:1px dashed #e2e8f0}
+.oc-cs-msg{font-size:11.5px;color:#4338ca;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.oc-cs-merge{border:1px solid #c7d2fe;background:#eef2ff;color:#4338ca;border-radius:6px;
+  padding:1px 7px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;flex:none;white-space:nowrap;transition:all .15s}
+.oc-cs-merge:hover{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.oc-cs-merge:disabled{opacity:.6;cursor:wait}
 .oc-alerts{display:flex;align-items:center;gap:5px;flex:none;flex-wrap:wrap}
 .oc-achip{display:inline-flex;align-items:center;gap:3px;padding:1px 7px;border-radius:999px;
   font-size:11px;font-weight:600;background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;white-space:nowrap}
@@ -472,10 +481,17 @@ body{display:flex;flex-direction:column}
   align-items:center;justify-content:space-between;gap:8px;font-size:11px;color:#64748b;min-width:0}
 .carddetail>summary.oc-r4::-webkit-details-marker{display:none}
 .carddetail>summary.oc-r4:hover{color:#334155}
-.oc-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.oc-meta{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1;display:flex;align-items:center;gap:6px}
 .oc-meta b{font-weight:600;color:#475569}
 .oc-meta .qa-ok{color:#15803d;font-weight:700}
 .oc-meta .qa-bad{color:#b91c1c;font-weight:700}
+.oc-meta-cs{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;background:#eef2ff;color:#4338ca;font-weight:700;flex:none;font-size:11px}
+.oc-meta-ord{display:inline-flex;align-items:center;padding:1px 7px;border-radius:6px;background:#f1f5f9;color:#0f172a;font-weight:600;font-family:ui-monospace,Consolas,monospace;flex:none;font-size:10.5px}
+.oc-meta-tail{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.oc-btn-launch{background:#7c3aed !important;border-color:#7c3aed !important;color:#fff !important;font-weight:600}
+.oc-btn-launch:hover{background:#6d28d9 !important}
+.oc-btn-launch.is-codex{background:#0f172a !important;border-color:#0f172a !important}
+.oc-btn-launch.is-codex:hover{background:#1e293b !important}
 .oc-det-tog{flex:none;font-size:11px;color:#64748b;font-weight:600}
 .carddetail[open] .oc-det-tog::before{content:'▾ '}
 .carddetail:not([open]) .oc-det-tog::before{content:'▸ '}
@@ -494,19 +510,57 @@ body{display:flex;flex-direction:column}
 .oc-btn-approve{background:#059669 !important;border-color:#059669 !important;color:#fff !important;font-weight:700;
   box-shadow:0 2px 6px rgba(5,150,105,.25)}
 .oc-btn-approve:hover{background:#047857 !important}
-.newgrp-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;
-  border-radius:10px;background:linear-gradient(90deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe}
+.oc-btn-deliver{background:#16a34a !important;border-color:#16a34a !important;color:#fff !important;font-weight:700;
+  box-shadow:0 2px 6px rgba(22,163,74,.22)}
+.oc-btn-deliver:hover{background:#15803d !important}
+.oc-pill.st-cooling{background:#eef2ff;border-color:#c7d2fe;color:#4338ca;cursor:pointer}
+.scope.oc-card.card-cooling{border-left:3.5px solid #6366f1 !important;border-color:#e0e7ff}
+.pacemenu{position:relative;display:inline-block}
+.pacemenu>summary{list-style:none;cursor:pointer}
+.pacemenu>summary::-webkit-details-marker{display:none}
+.pacepop{position:absolute;right:0;top:calc(100% + 4px);z-index:45;min-width:168px;background:#fff;
+  border:1px solid #cbd5e1;border-radius:10px;box-shadow:0 10px 26px rgba(15,23,42,.15);padding:5px;
+  display:flex;flex-direction:column;gap:3px}
+.pacepop .pace-hd{font-size:11px;color:#64748b;padding:3px 7px;border-bottom:1px solid #f1f5f9;margin-bottom:2px}
+.pacepop button{text-align:left;background:transparent;border:none;border-radius:6px;padding:5px 8px;
+  font-size:12px;color:#1e293b;cursor:pointer;font-family:inherit;display:flex;justify-content:space-between;align-items:center}
+.pacepop button:hover{background:#eff6ff;color:#1d4ed8}
+.pacepop button.active{background:#eef2ff;color:#4338ca;font-weight:700}
+.pacepop button.now{color:#15803d;font-weight:700;border-top:1px solid #f1f5f9;margin-top:2px;padding-top:6px}
+.pacepop button.now:hover{background:#dcfce7}
+.newgrp-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;
+  border-radius:10px;background:linear-gradient(90deg,#eff6ff,#f5f3ff);border:1px solid #bfdbfe;max-width:100%;box-sizing:border-box}
 .newgrp-title{font-size:12px;font-weight:700;color:#1e40af;white-space:nowrap}
-.newgrp-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
-  background:#fff;border:1px solid #93c5fd;color:#1e3a8a;font-size:11.5px;font-weight:600;
-  cursor:pointer;font-family:inherit;transition:all .15s;max-width:440px;white-space:nowrap}
-.newgrp-chip.is-dm{border-color:#c4b5fd;color:#5b21b6}
-.newgrp-chip:hover{background:#2563eb;color:#fff;border-color:#2563eb}
-.newgrp-chip.is-dm:hover{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.newgrp-item{display:inline-flex;align-items:stretch;border-radius:999px;background:#fff;
+  border:1px solid #93c5fd;overflow:hidden;max-width:min(540px,100%);min-width:0;transition:border-color .15s,box-shadow .15s}
+.newgrp-item.is-dm{border-color:#c4b5fd}
+.newgrp-item.is-sig{border-color:#7c3aed;box-shadow:0 1px 4px rgba(124,58,237,.14)}
+.newgrp-chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px 4px 10px;border:0;
+  background:transparent;color:#1e3a8a;font-size:11.5px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .15s;flex:1 1 auto;min-width:0;max-width:100%;overflow:hidden;white-space:nowrap}
+.newgrp-chip.is-dm{color:#5b21b6}
+.newgrp-chip:hover{background:#2563eb;color:#fff}
+.newgrp-chip.is-dm:hover{background:#7c3aed;color:#fff}
 .newgrp-chip:disabled{opacity:.6;cursor:wait}
-.newgrp-chip .ng-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:190px}
+.newgrp-chip .ng-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:130px;flex:0 1 auto}
 .newgrp-chip .ng-meta{font-size:10.5px;font-weight:500;opacity:.82;flex:none;white-space:nowrap}
-.newgrp-chip b{flex:none;white-space:nowrap}
+.newgrp-chip .ng-prev{font-size:11px;font-weight:500;color:#334155;overflow:hidden;text-overflow:ellipsis;
+  white-space:nowrap;max-width:150px;flex:0 1 auto;min-width:0}
+.newgrp-chip:hover .ng-prev{color:#f8fafc}
+.newgrp-chip .ng-badge{font-size:10px;font-weight:700;padding:1px 6px;border-radius:999px;flex:none;background:#dbeafe;color:#1d4ed8}
+.newgrp-chip.is-dm .ng-badge{background:#fef3c7;color:#92400e}
+.newgrp-chip:hover .ng-badge{background:rgba(255,255,255,.22);color:#fff}
+.newgrp-chip b{flex:none;white-space:nowrap;margin-left:auto}
+.newgrp-autotog{border:1px solid #a7f3d0;background:#ecfdf5;color:#065f46;border-radius:999px;
+  padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;flex:none;white-space:nowrap;transition:all .15s}
+.newgrp-autotog.off{border-color:#cbd5e1;background:#f1f5f9;color:#64748b}
+.newgrp-x{border:0;border-left:1px solid #e2e8f0;background:transparent;color:#94a3b8;
+  padding:0 8px;font-size:13px;line-height:1;cursor:pointer;font-family:inherit;flex:none;transition:all .15s}
+.newgrp-x:hover{background:#fee2e2;color:#b91c1c}
+.newgrp-tgt{display:inline-flex;align-items:center;gap:2px;background:#fff;border:1px solid #bfdbfe;border-radius:999px;padding:2px;flex:none}
+.newgrp-tgt button{border:0;background:transparent;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:700;color:#64748b;cursor:pointer;font-family:inherit}
+.newgrp-tgt button.on{background:#7c3aed;color:#fff}
+.newgrp-tgt button.on.codex{background:#2563eb;color:#fff}
 .newgrp-refresh{margin-left:auto;font-size:11px;padding:3px 8px;flex:none}
 .arch-box{margin-top:14px;border:1px solid #e2e8f0;border-radius:11px;background:#f8fafc;padding:8px 12px}
 .arch-box>summary{cursor:pointer;font-size:12px;font-weight:600;color:#64748b;list-style:none;
@@ -688,7 +742,9 @@ body{display:flex;flex-direction:column}
           <p class="desc">把日常重复的「找新群、防串单、滤闲聊、打水印、清红点、归档老单」全部交给后台全自动执行，首页只保留核心开工与续改动作。</p>
           <div class="auto-grid">
             <label class="auto-chk"><input type="checkbox" id="autoDiscoverChk" checked> 首页顶部自动发现今日最新派单（≤15人客户群 + 最新客服，1 键接入开工）</label>
+            <label class="auto-chk"><input type="checkbox" id="autoOnboardRemarkChk" checked> ⚡ 企微修改群备注（价格）自动在反重力建单、重命名并开工（0 手点）</label>
             <label class="auto-chk"><input type="checkbox" id="autoTodayOnlyChk" checked> 一键接入仅展示今天（00:00 至今）最新派单信息</label>
+            <label class="auto-chk"><input type="checkbox" id="autoPacingChk" checked> 启用拟人工时发图冷却窗（按急/正常/宽松冷却，防秒发被疑 AI，到点提醒图文同发）</label>
             <label class="auto-chk"><input type="checkbox" id="autoWatermarkChk" checked> 落盘新图自动备份保险库 + 清元数据 + 打防白嫖水印</label>
             <label class="auto-chk"><input type="checkbox" id="autoAlignChk" checked> 企微群发出样稿后自动对齐水位并清零红点</label>
           </div>
@@ -912,7 +968,7 @@ function setCorpFilter(aid){
 function renderCorpOptions(){
   const list=(S.corps&&S.corps.length)?S.corps:[];
   const total=(S.groups||[]).length;
-  const activeCorps=list.filter(c=>Number(c.count)>0 || c.id===S.corpFilter);
+  const activeCorps=list;
   if(S.corpFilter && !activeCorps.some(c=>String(c.id)===S.corpFilter)){
     S.corpFilter='';
     try{ localStorage.setItem('wecomCorpFilter',''); }catch(e){}
@@ -1131,7 +1187,9 @@ async function codexStatus(fresh=false){
     S._autoSettingsLoaded=true;
     const as=d.auto_settings;
     if($('#autoDiscoverChk')) $('#autoDiscoverChk').checked=as.auto_discover_new_groups!==false;
+    if($('#autoOnboardRemarkChk')) $('#autoOnboardRemarkChk').checked=as.auto_onboard_on_remark!==false;
     if($('#autoTodayOnlyChk')) $('#autoTodayOnlyChk').checked=as.auto_discover_today_only!==false;
+    if($('#autoPacingChk')) $('#autoPacingChk').checked=as.auto_human_pacing_enabled!==false;
     if($('#autoMaxMembers')) $('#autoMaxMembers').value=String(as.auto_discover_max_members||15);
     if($('#autoWatermarkChk')) $('#autoWatermarkChk').checked=as.auto_watermark_on_drop!==false;
     if($('#autoAlignChk')) $('#autoAlignChk').checked=as.auto_align_on_boss_send!==false;
@@ -1148,14 +1206,25 @@ function _shortCsLabel(name){
 function renderNewGroupBar(d){
   const bar=$('#newGroupBar');
   if(!bar) return;
-  const cands=Array.isArray(d&&d.new_group_candidates)?d.new_group_candidates:[];
+  const _shortCs=nm=>{
+    const s=String(nm||'').replace(/【[^】]*】/g,'').replace(/^(?:A?3D建模设计师|A?3D建模|建模设计师|建模|设计|客服|售后)[-—·\s]+/i,'').trim();
+    return (s||String(nm||'')).slice(0,10);
+  };
+  // v4.3 顶部栏只展示真正未接入的新派单（彻底隐藏已接入反重力/Codex 的老单）
+  const cands=(Array.isArray(d&&d.new_group_candidates)?d.new_group_candidates:[])
+    .filter(c=>!(c.group_status==='onboarded' || c.already_onboarded));
   const maxM=Number((d&&d.auto_settings&&d.auto_settings.auto_discover_max_members)||15);
   const todayOnly=(d&&d.auto_settings)?(d.auto_settings.auto_discover_today_only!==false):true;
+  const autoRemarkOn=(d&&d.auto_settings)?(d.auto_settings.auto_onboard_on_remark!==false):true;
+  const defTgt=(d&&d.auto_settings&&d.auto_settings.auto_onboard_default_target)||'antigravity';
+  const selTgt=S.quickOnboardTarget || defTgt;
   const sig=JSON.stringify(cands.map(c=>[
-    c.kind||'group', c.account, c.cid, c.name, c.member_count||0,
-    c.today_messages||c.messages||0, c.last_time||'',
+    c.kind||'group', c.group_status||'', c.account, c.cid, c.name, c.auto_title||'',
+    c.dispatch_cs||'', c.group_order_no||'', c.member_count||0,
+    c.today_messages||c.messages||0, c.last_mid||0, c.last_time||'',
+    c.latest_preview||'', c.is_dispatch_signal?1:0,
     c.paired_cs_dm&&c.paired_cs_dm.cid, c.related_project||''
-  ]))+'|m='+maxM+'|t='+(todayOnly?1:0);
+  ]))+'|m='+maxM+'|t='+(todayOnly?1:0)+'|ar='+(autoRemarkOn?1:0)+'|tgt='+selTgt+'|v=44';
   if(bar.dataset.sig===sig) return;
   bar.dataset.sig=sig;
   if(!cands.length){
@@ -1165,43 +1234,109 @@ function renderNewGroupBar(d){
   }
   bar.style.display='flex';
   const scopeLabel=todayOnly?'今日最新派单':'近期新派单';
-  bar.innerHTML=`<span class="newgrp-title">🆕 ${scopeLabel}（≤${maxM}人客户群 / 客服最新 · 一键接入）：</span>`
-    + cands.slice(0,5).map(c=>{
+  const tgtLabel=selTgt==='codex'?'Codex':'反重力';
+  bar.innerHTML=`<span class="newgrp-title">🆕 ${scopeLabel}（未接入新单 · 一键开工）：</span>`
+    + `<span class="newgrp-tgt" title="选择一键接入后自动跳转并发送开工指令的目标软件">`
+    + `<button type="button" data-q-tgt="antigravity" class="${selTgt==='antigravity'?'on':''}">反重力</button>`
+    + `<button type="button" data-q-tgt="codex" class="${selTgt==='codex'?'on codex':''}">Codex</button>`
+    + `</span>`
+    + `<button type="button" id="btnToggleAutoRemark" class="newgrp-autotog ${autoRemarkOn?'':'off'}" title="开启后：客服拉新客户群且您在企微写上价格备注（如400），3~5秒自动建单并在反重力开窗命名开工">${autoRemarkOn?'⚡ 改备注自动建单：开':'⚡ 改备注自动建单：关'}</button>`
+    + cands.slice(0,10).map(c=>{
       const isDm=c.kind==='dm' || String(c.cid||'').startsWith('S:');
       const hhmm=String(c.last_time||'').slice(11,16);
       const tCnt=Number(c.today_messages||c.messages||0);
       const paired=c.paired_cs_dm||null;
-      const cli=(Array.isArray(c.clients)&&c.clients.length)?c.clients[0]:'';
+      const csDisp=c.dispatch_cs || (paired&&paired.name) || '';
+      const ordNo=String(c.group_order_no||'').trim();
+      const dispName=isDm ? _shortCs(c.name) : (c.auto_title || c.name);
+      const prevTxt=String(c.latest_preview||'').trim();
+      const isSig=!!c.is_dispatch_signal;
+      let badgeTxt='';
       let metaParts=[];
       if(isDm){
-        metaParts.push(`今日${tCnt}条`);
         if(hhmm) metaParts.push(hhmm);
-        if(c.related_project) metaParts.push(`关联${c.related_project}`);
+        if(!prevTxt) metaParts.push(`今日${tCnt}条`);
       }else{
+        badgeTxt='🆕 新群';
+        if(csDisp) metaParts.push(`💁${_shortCs(csDisp)}`);
         if(c.member_count) metaParts.push(`${c.member_count}人`);
-        if(cli) metaParts.push(cli.slice(0,8));
-        if(paired && paired.name) metaParts.push(`+🎧${_shortCsLabel(paired.name)}`);
         if(hhmm) metaParts.push(hhmm);
       }
       const tipLines=[
-        (c.corp_name?'['+c.corp_name+'] ':'')+(isDm?'🎧 客服派单私聊：':'👥 客户群：')+c.name+(c.remark?'（备注：'+c.remark+'）':''),
+        (c.corp_name?'['+c.corp_name+'] ':'')+(isDm?'🎧 客服派单私聊：':'👥 新客户群：')+(isDm?c.name:dispName)
+          +(c.raw_name&&c.raw_name!==dispName?`（原群名：${c.raw_name}）`:'')
+          +(c.remark?`（群备注：${c.remark}）`:''),
+        csDisp ? `派单客服：${csDisp}` : '',
+        ordNo ? `群聊订单号：${ordNo}` : '',
+        prevTxt ? `最新消息：${prevTxt}` : '',
         isDm
-          ? (`今日 ${tCnt} 条最新消息 · 最新 ${c.last_time||''}`+(c.related_project?`\n提示：该客服也是在办单 ${c.related_project} 的群主`:''))
-          : (`群人数 ${c.member_count||'?'} 人 · 今日 ${tCnt} 条 · 最新 ${c.last_time||''}`
-              +(cli?`\n微信客户：${(c.clients||[]).join('、')}`:'')
-              +(paired?`\n将自动同步并带入今日客服私聊「${paired.name}」（今日${paired.today_messages||0}条，已自动锁私聊防串单）`:'')),
-        '点击按「今日最新」实时同步最新消息、建活目录并复制开工指令',
-      ];
-      return `<button type="button" class="newgrp-chip ${isDm?'is-dm':''}" `
+          ? `${c.related_project?'该客服另有在办单 '+c.related_project+' · ':''}今日 ${tCnt} 条 · 最新 ${c.last_time||''}\n点击接入并自动跳转到【${tgtLabel}】发送开工指令（若非新派单可点右侧 × 暂时忽略）`
+          : `未接入新客户群（${c.member_count||'?'}人）· 今日 ${tCnt} 条 · 最新 ${c.last_time||''}`
+            +(paired?`\n将自动带入今日客服「${paired.name}」私聊并防串单`:'')
+            +`\n点击按「${dispName}」自动建目录、跳转【${tgtLabel}】并发送开工指令`,
+      ].filter(Boolean);
+      const itemCls=`${isDm?'is-dm':''} ${(isDm&&isSig)?'is-sig':''}`.trim();
+      const chipCls=isDm?'is-dm':'';
+      const actLabel=`⚡ 接入→${tgtLabel}`;
+      return `<span class="newgrp-item ${itemCls}">`
+        + `<button type="button" class="newgrp-chip ${chipCls}" `
         + `data-onboard-acc="${esc(c.account)}" data-onboard-cid="${esc(c.cid)}" data-onboard-name="${esc(c.name)}" `
         + `data-onboard-dm-cid="${esc(paired&&paired.cid||'')}" data-onboard-dm-name="${esc(paired&&paired.name||'')}" `
+        + `data-onboard-existing-id="" data-onboard-target="${esc(selTgt)}" `
         + `title="${esc(tipLines.join('\n'))}">`
-        + `<span class="ng-name">${isDm?'🎧':'👥'} ${esc(c.name)}</span>`
+        + `<span class="ng-name">${isDm?'🎧':'👥'} ${esc(dispName)}</span>`
+        + (badgeTxt?`<span class="ng-badge">${esc(badgeTxt)}</span>`:'')
         + (metaParts.length?`<span class="ng-meta">${esc(metaParts.join(' · '))}</span>`:'')
-        + `<b>⚡ 接入开工</b></button>`;
+        + (prevTxt?`<span class="ng-prev">「${esc(prevTxt)}」</span>`:'')
+        + `<b>${esc(actLabel)}</b></button>`
+        + `<button type="button" class="newgrp-x" data-dismiss-acc="${esc(c.account)}" data-dismiss-cid="${esc(c.cid)}" data-dismiss-mid="${esc(String(c.last_mid||0))}" title="当日忽略本条（该会话发出更新消息时自动重新出现）">×</button>`
+        + `</span>`;
     }).join('')
-    + `<button type="button" class="fbtn newgrp-refresh" id="btnRefreshNewGroups" title="立刻同步企微最新群名、人数与今日派单">🔄 刷新</button>`;
+    + `<button type="button" class="fbtn newgrp-refresh" id="btnRefreshNewGroups" title="立刻同步企微最新群名、备注价格、客服与今日派单">🔄 刷新</button>`;
+  $$('#newGroupBar [data-q-tgt]').forEach(tbtn=>tbtn.addEventListener('click', ()=>{
+    S.quickOnboardTarget=tbtn.dataset.qTgt||'antigravity';
+    bar.dataset.sig='';
+    if(S.lastCodexStatus) renderNewGroupBar(S.lastCodexStatus);
+  }));
+  const arBtn=$('#btnToggleAutoRemark');
+  if(arBtn){
+    arBtn.addEventListener('click', async ()=>{
+      const nextVal=!autoRemarkOn;
+      arBtn.disabled=true;
+      try{
+        await api('/api/auto-settings', {auto_onboard_on_remark: nextVal}, 8000);
+        if($('#autoOnboardRemarkChk')) $('#autoOnboardRemarkChk').checked=nextVal;
+        bar.dataset.sig='';
+        await codexStatus(true);
+        setMsg(nextVal ? '✅ 已开启：企微改群备注（价格）自动在反重力建单并重命名开工' : '已暂停：改备注自动建单（仍可随时点顶部栏一键接入）');
+      }catch(e){
+        arBtn.disabled=false;
+        setMsg('切换失败：'+(e.message||String(e)), true);
+      }
+    });
+  }
   $$('#newGroupBar .newgrp-chip').forEach(btn=>btn.addEventListener('click',()=>doQuickOnboard(btn)));
+  $$('#newGroupBar .newgrp-x').forEach(xbtn=>xbtn.addEventListener('click', async ev=>{
+    ev.stopPropagation();
+    const acc=xbtn.dataset.dismissAcc||'', cid=xbtn.dataset.dismissCid||'';
+    const lastMid=Number(xbtn.dataset.dismissMid||0);
+    if(!acc || !cid) return;
+    xbtn.disabled=true;
+    try{
+      await api('/api/codex/dismiss-candidate',{account:acc, cid, last_mid:lastMid}, 8000);
+      if(S.lastCodexStatus && Array.isArray(S.lastCodexStatus.new_group_candidates)){
+        S.lastCodexStatus.new_group_candidates=S.lastCodexStatus.new_group_candidates.filter(
+          it=>!(String(it.account||'')===acc && String(it.cid||'')===cid)
+        );
+        bar.dataset.sig='';
+        renderNewGroupBar(S.lastCodexStatus);
+      }
+      setMsg('已忽略本条派单（该会话有更新消息时自动重新浮出）');
+    }catch(e){
+      xbtn.disabled=false;
+      setMsg('忽略失败：'+(e.message||String(e)), true);
+    }
+  }));
   const rf=$('#btnRefreshNewGroups');
   if(rf) rf.addEventListener('click', async ()=>{
     rf.disabled=true; rf.textContent='同步中…';
@@ -1212,7 +1347,7 @@ function renderNewGroupBar(d){
         bar.dataset.sig='';
         renderNewGroupBar(S.lastCodexStatus);
       }
-      setMsg(`已刷新今日最新派单（找到 ${(r.candidates||[]).length} 个）`);
+      setMsg(`已刷新今日最新派单（找到 ${(r.candidates||[]).length} 个未接入新单）`);
     }catch(e){
       setMsg('刷新今日派单失败：'+(e.message||String(e)), true);
     }finally{
@@ -1220,33 +1355,77 @@ function renderNewGroupBar(d){
     }
   });
 }
+async function launchProjectAI(id, target, btn){
+  if(!id) return;
+  const origTxt=btn?btn.textContent:'';
+  if(btn){ btn.disabled=true; btn.textContent='跳转中…'; }
+  try{
+    let info=null;
+    try{ info=await api('/api/codex/quick-sync',{id},6000); }catch(_){}
+    const proj=((S.lastCodexStatus&&S.lastCodexStatus.projects)||[]).find(x=>x.id===id) || (info&&info.project) || null;
+    const tgt=target || (proj&&proj.target) || S.quickOnboardTarget || 'antigravity';
+    let fullPrompt='';
+    if(proj && proj.folder){
+      const focusMode=(S.stageFocusById&&S.stageFocusById.get(id))||'auto';
+      const focusLine=buildFocusDirective(proj, focusMode);
+      fullPrompt=buildReconcileAnchor(info, proj, proj.folder)+focusLine+fillCodexPrompt(CODEX_START_PROMPT, proj.folder, proj);
+      try{ await writeClipboard(fullPrompt); }catch(_){}
+      const sentCount=(info&&info.messages!=null)?info.messages:(proj&&proj.stats&&proj.stats.messages!=null?proj.stats.messages:null);
+      if(sentCount!=null){
+        try{ await api('/api/codex/mark-sent',{id,count:sentCount},5000); }catch(_){}
+      }
+    }
+    const r=await api('/api/codex/launch-ai',{id, target:tgt, prompt:fullPrompt, auto_send:true, focus_window:true}, 25000);
+    setMsg((r&&r.warning?'⚠️ ':'⚡ ')+(r&&r.message ? r.message : '已跳转并发送开工指令'), !!(r&&r.warning));
+    codexStatus().catch(()=>{});
+  }catch(e){
+    setMsg('一键跳转开工失败：'+(e.message||String(e)), true);
+  }finally{
+    if(btn){ btn.disabled=false; btn.textContent=origTxt; }
+  }
+}
 async function doQuickOnboard(btn){
   if(!btn || btn.disabled) return;
+  const existingId=btn.dataset.onboardExistingId||'';
+  const selTgt=btn.dataset.onboardTarget || S.quickOnboardTarget || 'antigravity';
+  if(existingId){
+    const card=document.querySelector(`[data-proj-card="${CSS.escape(existingId)}"]`);
+    if(card) card.scrollIntoView({behavior:'smooth',block:'center'});
+    await launchProjectAI(existingId, selTgt, btn);
+    return;
+  }
   const acc=btn.dataset.onboardAcc||'', cid=btn.dataset.onboardCid||'', name=btn.dataset.onboardName||'';
   const dmCid=btn.dataset.onboardDmCid||'', dmName=btn.dataset.onboardDmName||'';
   if(!acc || !cid) return;
   btn.disabled=true;
-  setMsg(`正在实时同步最新消息并一键接入「${name}」`+(dmName?`（自动配对今日客服 ${dmName}）`:'')+'…');
+  const tgtName=selTgt==='codex'?'Codex':'反重力';
+  setMsg(`正在实时同步最新消息并接入「${name}」到【${tgtName}】`+(dmName?`（配对客服 ${dmName}）`:'')+'…');
   try{
     const r=await apiTask('/api/codex/quick-onboard',{
       account:acc, cid, name,
+      target:selTgt,
       cs_dm_cid:dmCid, cs_dm_name:dmName,
       range:'today',
     }, 180000);
     if(r && r.conflict_other_target && r.project){
-      setMsg(`该群已在「${r.existing_target_label||'另一软件'}」中同步，已为你定位原项目`);
+      setMsg(`该群已在「${r.existing_target_label||'另一软件'}」中同步，正在直接为你跳转原项目…`);
       await codexStatus(true);
+      await launchProjectAI(r.project.id, r.existing_target||selTgt, null);
       return;
     }
     const proj=r && r.project;
-    if(proj && proj.folder){
+    await codexStatus(true);
+    if(proj && proj.id && proj.folder){
       const text=fillCodexPrompt(CODEX_START_PROMPT, proj.folder, proj);
-      await writeClipboard(buildReconcileAnchor(null, proj, proj.folder) + text);
-      setMsg(`✅ 已按今日最新信息接入「${proj.alias_note||proj.name}」`+(dmName?'（含今日客服私聊且已自动锁防串单）':'')+'，【开工指令】已复制到剪贴板，去反重力直接 Ctrl+V 即可！');
+      const fullPrompt=buildReconcileAnchor(null, proj, proj.folder) + text;
+      try{ await writeClipboard(fullPrompt); }catch(_){}
+      const lr=await api('/api/codex/launch-ai',{
+        id:proj.id, target:proj.target||selTgt, prompt:fullPrompt, auto_send:true, focus_window:true,
+      }, 25000);
+      setMsg((lr&&lr.warning?'⚠️ ':'✅ ')+`已接入「${proj.alias_note||proj.name}」 · ${lr&&lr.message?lr.message:'已跳转并自动发开工指令'}`, !!(lr&&lr.warning));
     }else{
       setMsg('✅ 新商单已接入');
     }
-    await codexStatus(true);
   }catch(e){
     setMsg('接入失败：'+(e.message||String(e)), true);
   }finally{
@@ -1254,34 +1433,16 @@ async function doQuickOnboard(btn){
   }
 }
 const CODEX_START_PROMPT = `【开工指令 · 一窗一单硬隔离】
-仅锁 <项目路径>（仅读 <聊天记录路径>、<状态看板路径>、000_分期进度.md、000_改稿决策账.md 与本目录附件，成品放 <交付目录>，禁碰兄弟单；[客户·微信] 唯一拍板，[客服·群主] 仅派单，[本人] 不误判）。
-
-【零返工版前 5 要素（下级不压上级）】
-1. 吃透需求与逻辑：吃透用途、原图/CAD/红圈硬约束与痛点，偏 1mm 全是返工；
-2. 终稿级高质量自检：宁内部多磨 3~5 分钟做透比例、结构与质感，绝不交半成品；
-3. 零失误底线：不串单、不认错人、交稿前重查 <状态看板路径> 防漏消息；
-4. 商业防护：去 AI 痕清元数据，净图与成品锁 交付给客户/_原图无水印_定稿后发/，发群只放水印样稿、禁源文件；
-5. 沉稳大厂主创沟通：0 豆包味，克制利落放大过稿率。
-
-【流程（红绿灯分诊 · 首版终稿锁库）】
-1. 30 秒红绿灯分诊：扫 <聊天记录路径> 与 <状态看板路径>；缺必要条件（核心图 [附件未下载]、方向互斥、实装硬尺寸缺或发一半）则 30 秒停手报红——本地缺图提示点企微加载；需问客户给 1~2 条 A/B 选择题短气泡并在 000_需求验收单.json 标 status="waiting_info" + missing_must 待命，禁写长台账。
-2. 4 步定调（4 行）：① 用途定工艺（3D 打印光滑轮廓/微浮雕/壁厚/落平/水密；网页轻量；空间比例/硬装不动/光影）；② 痛点转硬参数；③ 常规尺寸/壁厚按默认补齐；④ 1 分钟落盘 000_分期进度.md（顶部 > 当前执行：）、000_改稿决策账.md、000_需求验收单.json（≤15 行，禁放 <交付目录>），跑 qa_score_gate.py assess-difficulty。
-3. 料齐直出终稿锁库：按 3d-modeling-craft 留根目录非破坏式 model_v1.blend，5 秒 render_studio_views.py（浮雕加 --preset relief 含顶/侧厚）自查修透后 1 轮高清棚拍 + 成品过 5 秒 sanitize_3d.py，净图与成品锁保险库；过 200% 切片 + visual-critic 对标原画严审跑 qa_score_gate.py record-score PASS（扫描/卡扣单首版加 cad-engineer），精选 3~4 张打水印放发群目录，重查 <状态看板路径> 更新版本账。
-4. 汇报与话术（沉稳大厂主创 · 0 豆包味，见 GEMINI.md）：前 3 行报 📌 本单锁定：、📊 进度：、🎯 质检分 PASS（默认参数顺手确认）；话术过 check_reply.py v2.1 PASS 放 text 块（日常 1~2 条、交图 2~3 条，空行隔开、≤52 字、用「您」、无括号无句号；禁在呢在呢/早呀/啦/呢/太靠谱了/绝不发虚/按您要求/先带水印，说「大方向定下来我把高清原图发您」）。
-✅ 示范：
-您指出的问题很准，之前沙发朝向确实把客厅纵深压住了
-
-这版把沙发转过来配了水墨地毯，楼梯下也清干净做了枯山水，硬装都没动方便您后面直接落地
-
-您先看客厅气场和楼梯这段，大方向定下来我把高清原图发您`;
+1. 极速分诊（禁盲做、禁空转）：先读 <项目路径> 下 000_chat.md 与 000_状态看板.md（仅以 [客户·微信] 原话为准，不误判客服/本人）。仅缺致命前提（核心参考/源文件未下载、方向互斥、强配合硬尺寸缺失或客户未发完）才停手报红：本地缺图提示加载；需问客户则只打包 1~2 个核心选择题写入 000_待发话术.json（progress_bubbles，禁提图）并在 000_需求验收单.json 标 status="waiting_info"。其余常规参数按行业最优默认补齐，料齐严禁反问是否开工，同轮写完轨道 A 稳客气泡直接推进。
+2. 按品类直出完整终稿（平铺双目录全量生成，无锁直发）：先识别本单真实品类（3D/CAD/打印、空间/渲染、平面/PS/AI/排版、UI/网页、动效/视频、代码/文档等），直接以最高水准选用最优工具链一次做成完整终稿；客户要多少张/多少项就全量做齐，修改时按客户实际要求同步改齐。成品生成时即清净 AI/机器痕与元数据（严禁将内部账本/脚本放入 交付给客户/），直接并排输出两套明面目录（无锁库/解锁步骤）：
+   - 淡水印样稿：交付给客户/淡水印样稿/<期号>/（或 交付给客户/<期号>_样稿带水印/，对应全部展示图统一加淡水印全量生成，不限张数；000_交付版本账.json 默认 delivery_subdir 指此处便于平时先发样稿）；
+   - 无水印终稿：交付给客户/无水印终稿/<期号>/（全套无水印高清成品 + 工程/源文件，客户确认定稿后随时直接发）。
+3. 完工对账与双轨话术（细则见 GEMINI.md）：交稿前重查 000_状态看板.md 防中途漏消息，同步更新根目录 000_交付版本账.json、000_分期进度.md（顶行 > 当前执行：）与 000_改稿决策账.md。回答前 2 行固定报 📌 本单锁定： 与 📊 进度：；000_待发话术.json 按 schema_version=2 同步落盘 progress_bubbles（纯文字进度/稳客，严禁提图）、delivery_bubbles（随图交稿配文）及 urgency_tier / delivery_kind，过 check_reply.py v2.2 --draft-json PASS（克制专业真人短气泡、用「您」、不露防贼水印词）。`;
 const CODEX_RESUME_PROMPT = `【续改口令 · 一窗一单硬隔离】
-只读 <项目路径> 新增：<最新变化路径>、<聊天记录路径> 末尾、<状态看板路径>、000_分期进度.md、000_改稿决策账.md 与新附件（成品放 <交付目录>，禁碰兄弟单；[客户·微信] 拍板）。
-
-按「① 吃透需求 > ② 终稿自检 > ③ 零失误 > ④ 商业防护 > ⑤ 沉稳主创」执行（见 GEMINI.md）：
-1. 30 秒查增量与红转绿：精读红圈/语音拆痛点；新核心图 [附件未下载] 30 秒报红；原 waiting_info 已补齐必要条件则转绿按首版终稿锁库出样稿。
-2. 3 行定调微调：写清期号、锁死项与治根参数，根目录 .blend 另存 vN 仅改目标部件并刷保险库；已定稿提示点「🔓 一键解锁终稿」（精密件先跑 cad-engineer 盖章）；本期收货未指下期则自动启下期。
-3. 自检出图：5 秒 MatCap 复核 + 200% 切片 + 审图官打分跑 qa_score_gate.py record-score PASS；局部返修用 watermark_preview.py --include --clean-out 只交修改 1~2 张水印样稿（已过审禁重发）；重查 <状态看板路径> 更新版本账与分期表。
-4. 汇报话术：首行报 📌 本单锁定：/ 📊 进度：/ 🎯 质检分 PASS；附 check_reply.py v2.1 PASS 的 1~3 条 0 豆包味短气泡（text 块，禁撒娇尬夸/按您要求/先带水印，说「大方向定下来我把高清原图发您」）。`;
+按本单已确立规则（及 GEMINI.md）执行增量续改，严禁推翻已满意或锁死部分（客户明确要求重做除外）：
+1. 只看新增：读 000_最新变化.md、000_chat.md 末尾、000_状态看板.md 与新附件（仅以 [客户·微信] 原话为准）。新核心附件未下载立刻报红；原待料单已补齐则直出完整终稿；若客户仅追问/补充细节且上版仍在冷却期未发群，静默融合刷新或仅更新轨道 A 纯文字稳客话术。
+2. 精准增量交付：只改客户本轮提出的变化项，按实际修改范围同步刷新 交付给客户/无水印终稿/<期号>/ 与 交付给客户/淡水印样稿/<期号>/（全品类自适应，不限张数，无锁库步骤；客户确认定稿直接发送无水印终稿即可，本期收货且未指定下期时推进下期）。
+3. 完工同步：交稿前重查 000_状态看板.md，更新版本账 / 分期进度 / 决策账与双轨 000_待发话术.json（过 check_reply.py PASS），回答前 2 行报 📌 本单锁定： 与 📊 进度：。`;
 function _projPromptMeta(folder, proj){
   const f=String(folder||(proj&&proj.folder)||'').replace(/[\\/]+$/,'');
   const sep=f.includes('/')&&!f.includes('\\')?'/':'\\';
@@ -1340,16 +1501,27 @@ function buildReconcileAnchor(info, proj, folder){
   const att=String((info&&info.latest_attach_no)||(proj&&proj.latest_attach_no)||'无');
   const grpLine=m.grpCid?`${m.grpName}（群 ID：${m.grpCid}）`:m.grpName;
   return `【🎯 本单唯一目录与指定群聊定位（目录最优先 · 严禁跨单）】\n`
-    + `- 项目单号：${m.orderTag}\n`
-    + `- 唯一指定客户群：${grpLine}\n`
-    + `- 人员角色锁定：👑 微信客户（唯一拍板方）：${m.clients} ｜ 💁 群主客服：${m.owners} ｜ 🧑‍🎨 本人：${m.selfName}\n`
-    + `- 唯一项目根目录：${m.folder}\n`
-    + `- 👉 本群聊天记录精确路径：${m.chatPath}\n`
-    + `- 👉 本群最新变化精确路径：${m.changesPath}\n`
-    + `- 👉 本单状态看板精确路径：${m.boardPath}\n`
-    + `- 👉 本单成品交付唯一目录：${m.deliveryDir}\n`
-    + `【本轮对账基准：共 ${msgs} 条消息，最新消息时间 ${t}，最新附件编号 ${att}】\n`
-    + `强制核对：你回答的第一行必须固定写出「📌 本单锁定：[${m.orderTag}] 客户：${m.clients}｜群主：${m.owners}｜已对齐至 ${t}（共 ${msgs} 条 / 最新附件 ${att}）｜目录：${m.folder}」；如果你实际读到的 ${m.chatPath} 比该时间或条数旧，或目录/群聊不一致，请立刻停止操作并直接报红提醒我未同步到位，严禁按旧记录或跨单硬做！\n`;
+    + `- 单号：${m.orderTag} ｜ 群：${grpLine}\n`
+    + `- 角色：👑 客户（唯一拍板）：${m.clients} ｜ 💁 客服：${m.owners} ｜ 本人：${m.selfName}\n`
+    + `- 唯一根目录：${m.folder}（仅读写本目录，成品输出至 交付给客户/）\n`
+    + `- 对账基准：共 ${msgs} 条｜最新 ${t}｜附件 ${att}（若 000_chat.md 比此旧或目录不符，立刻停手报红）\n`
+    + `- 首行强制回执：📌 本单锁定：[${m.orderTag}] 客户：${m.clients}｜群主：${m.owners}｜已对齐至 ${t}（共 ${msgs} 条 / 最新附件 ${att}）｜目录：${m.folder}\n`;
+}
+function _formatReceiptRolePrefix(m){
+  const parts=[];
+  if(m.clients && m.clients!=='见000_状态看板.md') parts.push(`客户：${m.clients}`);
+  if(m.owners && m.owners!=='见000_状态看板.md') parts.push(`群主：${m.owners}`);
+  return parts.length ? (parts.join('｜') + '｜') : '';
+}
+function buildResumeAnchor(info, proj, folder){
+  const m=_projPromptMeta(folder, proj);
+  const msgs=Number((info&&info.messages)!=null?info.messages:(proj&&proj.stats&&proj.stats.messages))||0;
+  const t=String((info&&(info.latest_time||info.latest))||(proj&&(proj.latest_msg_time||proj.last_write))||'—');
+  const att=String((info&&info.latest_attach_no)||(proj&&proj.latest_attach_no)||'无');
+  const rolePrefix=_formatReceiptRolePrefix(m);
+  return `【🎯 本单续改锁定（严禁跨单）】\n`
+    + `- 单号：${m.orderTag} ｜目录：${m.folder} ｜新水位：共 ${msgs} 条 / 最新 ${t} / 附件 ${att}（若 000_chat.md 比此旧立刻报红）\n`
+    + `- 首行回执：📌 本单锁定：[${m.orderTag}] ${rolePrefix}已对齐至 ${t}（共 ${msgs} 条 / 最新附件 ${att}）｜目录：${m.folder}\n`;
 }
 function buildFocusDirective(proj, mode){
   const m=String(mode||'auto');
@@ -1360,22 +1532,22 @@ function buildFocusDirective(proj, mode){
     const target=m.slice(6);
     const found=stages.find(s=>(s.code+'·'+s.name)===target || s.code===target || s.name===target);
     const st=found&&found.status?`（当前状态：${found.status}）`:'';
-    return `【本轮执行焦点：仅处理 ${target}${st}，已收货/未启动的其他期一律冻结不动；按生命周期严格推进本期并更新 000_分期进度.md】\n`;
+    return `【本轮执行焦点：仅处理 ${target}${st}，其他期冻结不动；直接推进本期完整终稿并更新 000_分期进度.md】\n`;
   }
   if(m==='draft_fix'){
-    return `【本轮执行焦点：仅继续优化${cur?(' '+cur):'当前这一期'}初稿（其他期一律冻结不动），先把客户最新意见转硬参数一次改到位并视觉自检达标后再交稿】\n`;
+    return `【本轮执行焦点：仅继续优化${cur?(' '+cur):'当前这一期'}（其他期冻结不动），按客户最新意见一次改到位并同步刷新终稿与淡水印样稿】\n`;
   }
   if(m==='final_go'){
-    return `【本轮执行焦点：客户已对${cur?(' '+cur):'当前这一期'}初稿满意定稿，本轮直接制作并输出本期完整商业终稿至 交付给客户/对应终稿目录（不改动其他期），并更新 000_分期进度.md】\n`;
+    return `【本轮执行焦点：客户已确认${cur?(' '+cur):'当前这一期'}，本轮直接确认并输出本期完整无水印终稿包（不改动其他期），并更新 000_分期进度.md】\n`;
   }
   if(m==='final_fix'){
-    return `【本轮执行焦点：${cur?(' '+cur):'当前这一期'}终稿已完成后的精准局部返修——严格只修改客户本次指定的局部问题并另出返修版，绝不推翻整期或破坏已定稿部分，其他期冻结不动】\n`;
+    return `【本轮执行焦点：${cur?(' '+cur):'当前这一期'}精准局部返修——仅改客户本次指定问题并同步刷新双版本，不推翻已定稿部分（客户明确重做除外），其他期冻结】\n`;
   }
   if(m==='next_stage'){
-    return `【本轮执行焦点：${cur?('当前 '+cur+' 已定稿/收货，'):''}若客户未指定下一期，请按依赖与主视觉优先级自动挑选最合适的下一期启动高质量初稿（其他已收货期冻结不动），并更新 000_分期进度.md】\n`;
+    return `【本轮执行焦点：${cur?('当前 '+cur+' 已定稿/收货，'):''}若客户未指定下一期，请按优先级自动推进下一期完整终稿（已收货期冻结不动），并更新 000_分期进度.md】\n`;
   }
   if(cur){
-    return `【本轮执行焦点：当前活跃期为 ${cur}${curSt?'（'+curSt+'）':''}；客户指定某期则只动该期，未指定则专注本期直到满意定稿，已收货/未启动的其他期一律冻结不动】\n`;
+    return `【本轮执行焦点：当前活跃期为 ${cur}${curSt?'（'+curSt+'）':''}；客户指定某期则只动该期，未指定则专注本期直到定稿，其他期冻结】\n`;
   }
   return '';
 }
@@ -1424,7 +1596,10 @@ async function quickSyncThenCopy(btn, tpl, label, opts={}){
   }
   const focusMode=(S.stageFocusById&&S.stageFocusById.get(btn.dataset.id))||'auto';
   const focusLine=buildFocusDirective(proj, focusMode);
-  await writeClipboard(buildReconcileAnchor(info, proj, folder)+focusLine+text);
+  const anchorText=opts.compactAnchor
+    ? buildResumeAnchor(info, proj, folder)
+    : buildReconcileAnchor(info, proj, folder);
+  await writeClipboard(anchorText+focusLine+text);
   if(info){
     const raw=String(info.latest_time||info.latest||'');
     const hhmmss=(raw.match(/(\d{2}:\d{2}:\d{2})/)||[])[1]||raw||'—';
@@ -1452,13 +1627,15 @@ function renderCodexList(d){
     p.qa_score&&p.qa_score.score, p.qa_score&&p.qa_score.verdict, p.dm_junk&&p.dm_junk.junk_count,
     p.req_gate&&p.req_gate.status, p.req_gate&&p.req_gate.missing_count,
     p.vault&&p.vault.ready, p.vault&&p.vault.images, p.vault&&p.vault.models, p.vault&&p.vault.stage,
-    p.draft_reply_count
+    p.vault&&p.vault.unlocked_ready, p.boss_sent_latest,
+    p.draft_reply_count, p.dispatch_cs, p.group_order_no, p.order_price, p.main_client,
+    p.last_client_preview, p.cs_dm_latest&&p.cs_dm_latest.mid, p.cs_dm_latest&&p.cs_dm_latest.text
   ]));
   const hbStr=String(d.heartbeat||'—');
   const ivStr=String(d.interval||3);
   const gHb=$('#globalHbTime'); if(gHb && gHb.textContent!==hbStr) gHb.textContent=hbStr;
   const gIv=$('#globalHbIv'); if(gIv && gIv.textContent!==ivStr) gIv.textContent=ivStr;
-  const renderSig=`${baseFp}|f=${filterKey}|q=${q}|m=${mode}|iv=${ivStr}|v=40`;
+  const renderSig=`${baseFp}|f=${filterKey}|q=${q}|m=${mode}|iv=${ivStr}|v=43`;
   if(box.dataset.renderSig===renderSig && box.children.length>0){
     return;
   }
@@ -1483,7 +1660,7 @@ function renderCodexList(d){
       .map(e=>String(e.display_name||e.name||e.cid||'')).join(' ');
     const mrSearch=p.member_roles||{};
     const roleNames=[].concat(mrSearch.clients||[],mrSearch.cs_owners||[],mrSearch.cs_staff||[]).join(' ');
-    return [p.alias_note,p.name,p.folder,p.latest_preview,p.main_group,names,roleNames,p.current_stage,p.stage_status]
+    return [p.alias_note,p.name,p.folder,p.latest_preview,p.last_client_preview,p.cs_dm_latest&&p.cs_dm_latest.text,p.main_group,names,roleNames,p.current_stage,p.stage_status,p.dispatch_cs,p.group_order_no,p.order_price,p.main_client]
       .join(' ').toLowerCase().includes(q);
   });
   // v4.0 排序：按真实待办紧急度优先（定稿 > 待补真需求 > 待发样稿 > 未同步AI > 最新消息）
@@ -1628,9 +1805,16 @@ function renderCodexList(d){
     if(Number(vt.models)>0) vaultParts.push(`${Number(vt.models)}模型`);
     const vaultDesc=`${vaultParts.join('+')}${vt.stage?' · '+vt.stage:''}`;
     const replyCnt=Number(p.draft_reply_count)||0;
-
-    // ① 唯一互斥主状态灯（v4.0 由后端 unified_state 唯一权威驱动，绝不打架）
     const uState=String(p.unified_state||'');
+    const pacing=p.pacing||{};
+    const isCooling=(uState==='cooling_delivery') || (uState==='ready_to_send' && !!pacing.is_cooling);
+    const pTier=String(pacing.tier||'normal');
+    const pHhmm=String(pacing.target_send_hhmm||'');
+    const pRem=Number(pacing.remaining_minutes)||0;
+    const pImgs=Number(pacing.image_count)||0;
+    const pReason=String(pacing.urgency_reason||'');
+
+    // ① 唯一互斥主状态灯（v4.1 由后端 unified_state 唯一权威驱动，支持拟人工时冷却窗 cooling_delivery）
     const behindCnt=Number(p.real_gap_count!=null?p.real_gap_count:fr.uncovered_count)||0;
     const behindImg=Number(fr.uncovered_images)||0;
     const isClientApproved=!!p.client_approved || uState==='client_approved';
@@ -1641,7 +1825,7 @@ function renderCodexList(d){
       statusHtml=`<span class="oc-pill st-paused" title="所属企业后台同步已暂停">⏸ 同步暂停</span>`
         + `<button type="button" class="fbtn" data-act="resume-account-sync" data-id="${esc(p.id)}" data-accounts="${esc((p.paused_accounts||[]).join(','))}">恢复</button>`;
     }else if(isClientApproved && vaultReady){
-      statusHtml=`<span class="oc-pill st-approved" title="检测到客户已确认定稿，且保险库已锁好无水印终稿，点下方绿色按钮一键秒发">🔓 客户已定稿 · 可秒发</span>`;
+      statusHtml=`<span class="oc-pill st-approved" title="客户已确认定稿，点下方绿色「📦 发无水印终稿」直接打开终稿目录并复制发货话术">📦 已定稿·直接发终稿</span>`;
       cardAccent='card-approved';
     }else if(isNeedFix){
       const bTxt=behindCnt>0?`🟠 新增 ${behindCnt} 条真需求${behindImg?` (${behindImg}图)`:''}`:'🟠 有新需求待补齐';
@@ -1650,8 +1834,22 @@ function renderCodexList(d){
     }else if(uState==='wait_info' || isWaitingInfo){
       const wTxt=`💬 等客户补条件${Number(rg.missing_count)?` (缺${Number(rg.missing_count)}项)`:''}`;
       statusHtml=`<span class="oc-pill st-waitinfo" title="${esc('等待客户答复必要条件'+rgMissTxt)}">${esc(wTxt)}</span>`;
+    }else if(isCooling){
+      const coolLbl=`⏳ ${pHhmm?('预计 '+pHhmm+' 发图'):'待发冷却'}${pRem>0?` (剩${pRem}m)`:''}`;
+      const coolTip=`拟人工时冷却中（${pacing.tier_label||'正常'}档 · ${pReason||'常规排期'}${pacing.clamped_by_deadline?' · 已按客户截止时间提前钳制':''}）\n样稿已本地就绪（${pImgs}张水印图），冷却期间已锁带图配文防手滑，点此可切档或提前发图`;
+      statusHtml=`<details class="pacemenu" data-pace-id="${esc(p.id)}">`
+        + `<summary class="oc-pill st-cooling" title="${esc(coolTip)}">${esc(coolLbl)} ▾</summary>`
+        + `<div class="pacepop">`
+        + `<div class="pace-hd">发图节奏 · ${esc(pacing.tier_label||'正常')}档（${pImgs}张图）</div>`
+        + `<button type="button" class="${pTier==='urgent'?'active':''}" data-act="set-pacing" data-id="${esc(p.id)}" data-tier="urgent"><span>🔥 加急档</span><span>25~45m</span></button>`
+        + `<button type="button" class="${pTier==='normal'?'active':''}" data-act="set-pacing" data-id="${esc(p.id)}" data-tier="normal"><span>⚖️ 正常档</span><span>1.5~3h</span></button>`
+        + `<button type="button" class="${pTier==='relaxed'?'active':''}" data-act="set-pacing" data-id="${esc(p.id)}" data-tier="relaxed"><span>☕ 宽松档</span><span>3~6h</span></button>`
+        + `<button type="button" class="now" data-act="set-pacing" data-id="${esc(p.id)}" data-now="1"><span>⚡ 提前现在发图</span><span>解锁</span></button>`
+        + `</div></details>`;
+      cardAccent='card-cooling';
     }else if(uState==='ready_to_send'){
-      statusHtml=`<span class="oc-pill st-ready" title="新样稿已落地且尚未发进企微群，发群后 3 秒自动灭灯">🟢 新样稿待发群</span>`;
+      const rdyTxt=`🟢 到点发图${pImgs>0?` (${pImgs}张)`:''}`;
+      statusHtml=`<span class="oc-pill st-ready" title="已到拟人发图时间点，点下方绿色按钮一键打开水印图目录并复制交稿配文，发群后 3 秒自动灭灯">${esc(rdyTxt)}</span>`;
       cardAccent='card-ready';
     }else if(uState==='half_sent' || frState==='half_sent'){
       statusHtml=`<span class="oc-pill st-half" title="${esc(frTip)}">🟡 客户连发中</span>`;
@@ -1659,7 +1857,7 @@ function renderCodexList(d){
       statusHtml=`<button type="button" class="oc-pill st-unsent" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${Number(p.stats&&p.stats.messages)||0}" title="点击清零红点（发样稿进企微群也会自动清零）">🔴 ${unsent} 条未同步</button>`;
       cardAccent='card-urgent';
     }else if(uState==='vault_ready' || vaultReady){
-      statusHtml=`<span class="oc-pill st-vault" title="无水印终稿已锁库（${esc(vaultDesc)}），定稿后点下方解锁">🔒 终稿已锁库</span>`;
+      statusHtml=`<span class="oc-pill st-vault" title="无水印终稿已备好（${esc(vaultDesc)}），客户定稿后自动释放并亮起绿色发货按钮；平时可点「详情 → 📦 无水印终稿」随时查看">✅ 终稿已备好</span>`;
       cardAccent='card-vault';
     }else if(uState==='fresh' || frState==='fresh'){
       statusHtml=`<span class="oc-pill st-fresh" title="${esc(frTip||'成品已覆盖最新客户真需求')}">✅ 已对齐</span>`;
@@ -1684,16 +1882,43 @@ function renderCodexList(d){
     }
     const alertsHtml=alertChips.length?`<div class="oc-alerts">${alertChips.join('')}</div>`:'';
 
-    // ③ 首页固定常驻双指令按钮（🚀 开工指令 + 📋 续改/补齐指令 永远留在明面！）
-    const startBtnHtml=`<button class="btn oc-btn-start" data-act="copy-start" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="复制完整建档+出初稿开工指令（自动同步最新消息）">🚀 开工指令</button>`;
+    // ③ 首页固定常驻指令按钮（🚀 开工指令 + ⚡ 一键跳转开工 + 📋 续改/补齐指令）
+    const tgtIsCodex=(p.target||'antigravity')==='codex';
+    const startBtnHtml=`<button class="btn oc-btn-start" data-act="copy-start" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="同步最新消息并复制开工指令">🚀 开工指令</button>`;
+    const launchBtnHtml=`<button class="btn oc-btn-launch ${tgtIsCodex?'is-codex':''}" data-act="launch-ai" data-id="${esc(p.id)}" data-target="${esc(p.target||'antigravity')}" title="一键跳转到【${tgtIsCodex?'Codex':'反重力'}】对应目录并自动发送开工指令给 AI">⚡ 跳转开工</button>`;
     const resumeBtnHtml=isNeedFix
       ? `<button class="btn oc-btn-warn" data-act="copy-gap" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="只补齐客户新增的 ${behindCnt} 条真需求，不推翻已合格部分">📋 补齐${behindCnt||''}条指令</button>`
       : `<button class="btn oc-btn-primary" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}" title="复制续改口令（自动同步最新消息）">📋 续改指令</button>`;
+    const replyActionHtml = (uState==='ready_to_send' && !isCooling)
+      ? `<button type="button" class="btn oc-btn-deliver" data-act="deliver-bundle" data-id="${esc(p.id)}" title="一键打开本期水印样稿目录（${pImgs}张图）并自动复制轨道 B 交稿配文，去企微直接拖图+粘贴同秒发出">🚀 开图+复制配文</button>`
+      : (isCooling
+          ? `<button type="button" class="btn ghost" data-act="copy-progress-reply" data-id="${esc(p.id)}" title="复制轨道 A 纯文字稳客/进度话术（0 提图词，绝不提前露馅，预计 ${esc(pHhmm)} 发图）">💬 稳客话术</button>`
+          : (replyCnt>0
+              ? `<button type="button" class="btn ghost" data-act="copy-draft-reply" data-id="${esc(p.id)}" title="复制 AI 生成的 0 豆包味短气泡（共 ${replyCnt} 条）">💬 话术(${replyCnt})</button>`
+              : ''));
+    // 方案 1：彻底取消「上锁/解锁」概念，无水印终稿随时一键直达（免弹窗、免复制）
     const unlockBtnHtml=vaultReady
-      ? `<button type="button" class="btn ${isClientApproved?'oc-btn-approve':'oc-btn-vault'}" data-act="unlock-final" data-id="${esc(p.id)}" data-stage="${esc(vt.stage||'')}" data-name="${esc(p.alias_note||p.name)}" data-desc="${esc(vaultDesc)}" title="释放保险库无水印终稿（${esc(vaultDesc)}）、打开目录并自动复制发货话术">${isClientApproved?'🔓 定稿·秒发终稿':'🔓 解锁终稿'}</button>`
+      ? `<button type="button" class="btn ${isClientApproved?'oc-btn-approve':'oc-btn-vault'}" data-act="open-vault" data-id="${esc(p.id)}" data-stage="${esc(vt.stage||'')}" data-copy-reply="${isClientApproved?'1':'0'}" title="免弹窗直接打开无水印终稿目录（${esc(vaultDesc)}）${isClientApproved?'并自动复制发货话术':''}">${isClientApproved?'📦 发无水印终稿':'📦 无水印终稿'}</button>`
       : '';
 
-    // ④ 底部 1 行精简元信息 + 可折叠详情与高级手工工具
+    // v4.3 卡片第 2 行双源预览：群聊最新（本人回「好的/ok」时附客户末句）+ 派单客服今日最新私聊（按需 1 行，只读不串单，可一键并入）
+    const lastCliPrev=String(p.last_client_preview||'').trim();
+    const grpPrevMain=p.latest_preview
+      ? (`${hasGroup?'👥':'💬'} ${esc(p.latest_preview)}`
+        + (lastCliPrev?`<span class="oc-msg-cli" title="客户最新实质消息：${esc(lastCliPrev)}">· 客户：${esc(lastCliPrev)}</span>`:''))
+      : '💬 暂无最新消息';
+    const grpPrevTitle=(p.latest_preview||'暂无最新聊天预览')+(lastCliPrev?(`\n客户最新：${lastCliPrev}`):'');
+    const csDm=(p.cs_dm_latest && p.cs_dm_latest.is_newer) ? p.cs_dm_latest : null;
+    const csDmRowHtml=csDm
+      ? `<div class="oc-r2-cs">`
+        + `<div class="oc-cs-msg" title="派单客服今日最新私聊（默认只读，绝不自动混入 000_chat.md 防串单）&#10;${esc(csDm.cs_name||'')} [${esc(csDm.time||csDm.hhmm||'')}]: ${esc(csDm.text||'')}">`
+        + `💁 客服(${esc(csDm.cs_short||csDm.cs_name||'')})${csDm.hhmm?` [${esc(csDm.hhmm)}]`:''}：${esc(csDm.text||'')}`
+        + `</div>`
+        + `<button type="button" class="oc-cs-merge" data-act="merge-cs-dm" data-id="${esc(p.id)}" data-acc="${esc(csDm.account||'')}" data-cid="${esc(csDm.cid||'')}" data-mid="${esc(String(csDm.mid||0))}" data-cs="${esc(csDm.cs_short||csDm.cs_name||'')}" title="确认本条是针对当前单子的新指示后，点击精准并入本单 000_chat.md 并立刻重新锁定防串单">+ 并入本单</button>`
+        + `</div>`
+      : '';
+
+    // ④ 底部未展开摘要行：固定置顶展示「派单客服」+「群聊订单号」，再接目录/阶段/条数
     const rawFolder=String(p.folder||'');
     const folderSegs=rawFolder.replace(/\//g,'\\').split('\\').filter(Boolean);
     const shortFolder=folderSegs.length>=2?('…\\'+folderSegs.slice(-2).join('\\')):rawFolder;
@@ -1709,9 +1934,14 @@ function renderCodexList(d){
     const stageShort=(curStage&&sinfo.total_stages)?` · ${esc(curStage)} (${Number(sinfo.done_stages)||0}/${sinfo.total_stages})`:'';
     const msgCnt=Number(p.stats&&p.stats.messages)||0;
     const attCnt=Number(p.stats&&p.stats.attachments)||0;
-    const titleMain=String(p.alias_note||p.name||'');
-    const titleTip=p.alias_note?`${p.alias_note}（原名：${p.name}）`:titleMain;
-    const clientInline=cliText?`<span class="oc-client" title="外部微信客户：${esc(mrClients.join('、'))}">· ${esc(cliText)}</span>`:'';
+    const titleMain=String(p.alias_note||p.auto_title||p.name||'');
+    const titleTip=p.alias_note?`${p.alias_note}（原目录名：${p.name}）`:titleMain;
+    const showCliInline = cliText && (!p.main_client || !titleMain.includes(p.main_client));
+    const clientInline=showCliInline?`<span class="oc-client" title="外部微信客户：${esc(mrClients.join('、'))}">· ${esc(cliText)}</span>`:'';
+    const dispCs=String(p.dispatch_cs || (mrOwners&&mrOwners[0]) || '').trim();
+    const grpOrdNo=String(p.group_order_no || '').trim();
+    const csBadgeHtml=dispCs?`<span class="oc-meta-cs" title="派单客服：${esc(dispCs)}">💁 ${esc(dispCs)}</span>`:'';
+    const ordBadgeHtml=grpOrdNo?`<span class="oc-meta-ord" title="群聊订单号：${esc(grpOrdNo)}">🧾 ${esc(grpOrdNo)}</span>`:'';
 
     return `
     <div class="scope oc-card ${cardAccent}" data-proj-card="${esc(p.id)}">
@@ -1721,18 +1951,22 @@ function renderCodexList(d){
           <span class="orderbadge">#${String(p.order_no||0).padStart(2,'0')}</span>
           <span class="oc-name" title="${esc(titleTip)}">${esc(titleMain)}</span>
           ${clientInline}
-          <button class="oc-edit" data-act="rename-note" data-id="${esc(p.id)}" data-note="${esc(p.alias_note||'')}" title="修改备注名">✏️</button>
+          <button class="oc-edit" data-act="rename-note" data-id="${esc(p.id)}" data-note="${esc(p.alias_note||'')}" title="修改备注名（留空恢复「（价格）主客户」自动命名）">✏️</button>
         </div>
         <div class="oc-st">${statusHtml}</div>
       </div>
       <div class="oc-r2">
-        <div class="oc-msg ${p.latest_preview?'':'empty'}" title="${esc(p.latest_preview||'暂无最新聊天预览')}">${p.latest_preview?('💬 '+esc(p.latest_preview)):'💬 暂无最新消息'}</div>
-        ${alertsHtml}
+        <div class="oc-r2-main">
+          <div class="oc-msg ${p.latest_preview?'':'empty'}" title="${esc(grpPrevTitle)}">${grpPrevMain}</div>
+          ${alertsHtml}
+        </div>
+        ${csDmRowHtml}
       </div>
       <div class="oc-r3">
         ${startBtnHtml}
+        ${launchBtnHtml}
         ${resumeBtnHtml}
-        ${replyCnt>0?`<button type="button" class="btn ghost" data-act="copy-draft-reply" data-id="${esc(p.id)}" title="复制 AI 生成的发群短气泡（共 ${replyCnt} 条）">💬 话术(${replyCnt})</button>`:''}
+        ${replyActionHtml}
         ${unlockBtnHtml}
         <div class="oc-r3-right">
           <button class="btn ghost" data-act="open" data-id="${esc(p.id)}" title="打开本地项目文件夹">📂 目录</button>
@@ -1749,20 +1983,21 @@ function renderCodexList(d){
       </div>
       <details class="carddetail" data-detail-id="${esc(p.id)}">
         <summary class="oc-r4">
-          <span class="oc-meta" title="${esc(rawFolder)}">📁 ${esc(shortFolder)}${qaInline}${stageShort} · ${msgCnt}条/${attCnt}附件 · ${esc(updShort)}</span>
+          <span class="oc-meta" title="${esc((dispCs?'派单客服：'+dispCs+' | ':'')+(grpOrdNo?'群聊订单号：'+grpOrdNo+' | ':'')+rawFolder)}">${csBadgeHtml}${ordBadgeHtml}<span class="oc-meta-tail">📁 ${esc(shortFolder)}${qaInline}${stageShort} · ${msgCnt}条/${attCnt}附件 · ${esc(updShort)}</span></span>
           <span class="oc-det-tog">详情</span>
         </summary>
         <div class="oc-det-body">
           ${stageBarHtml}
           ${roleBarHtml}
           ${scopeBarHtml}
-          ${qaPillHtml?`<div class="oc-det-row">${qaPillHtml}${vaultReady?`<span class="freshpill st-fresh">🔒 终稿已锁库（${esc(vaultDesc)}）</span>`:''}</div>`:''}
+          ${qaPillHtml?`<div class="oc-det-row">${qaPillHtml}${vaultReady?`<span class="freshpill st-fresh">📦 无水印终稿就绪（${esc(vaultDesc)}）</span>`:''}</div>`:''}
           ${isLocked?`<div class="oc-det-row"><span class="locktag" style="margin:0">${hasGroup?'🔒 客服私聊已锁定（防串新单） · 仅追群聊增量':'🔒 纯私聊已锁定（点上方客服标签 🔒 可恢复追新）'}</span></div>`:''}
           ${isWaitingInfo?`<div class="oc-det-row"><span class="locktag" style="margin:0;background:#fef3c7;border-color:#f59e0b;color:#92400e">💬 等客户答复必要条件${esc(rgMissTxt)}</span></div>`:''}
           <div class="mono small" style="word-break:break-all">${esc(rawFolder)}</div>
           <div class="small">最后更新 ${esc(p.last_update||'—')} · 本轮新增 ${p.last_added?p.last_added.messages:0} 条 / ${p.last_added?p.last_added.attachments:0} 附件${p.stats&&p.stats.deduplicated?' · 去重 '+p.stats.deduplicated:''}${p.last_error?' · <span style="color:#b91c1c">'+esc(p.last_error)+'</span>':''}</div>
           <div class="oc-adv-tools">
             <button type="button" class="fbtn" data-act="refresh" data-id="${esc(p.id)}">🔄 立即刷新</button>
+            ${vaultReady?`<button type="button" class="fbtn" data-act="open-vault" data-id="${esc(p.id)}" data-stage="${esc(vt.stage||'')}" title="随时免弹窗打开本单无水印终稿目录（${esc(vaultDesc)}）">📦 无水印终稿</button>`:''}
             ${isNeedFix?`<button type="button" class="fbtn" data-act="copy-resume" data-id="${esc(p.id)}" data-folder="${esc(p.folder)}">📋 常规续改口令</button>`:''}
             <button type="button" class="fbtn" data-act="mark-delivered" data-id="${esc(p.id)}" data-name="${esc(p.alias_note||p.name)}">✅ 标为最新</button>
             ${unsent>0?`<button type="button" class="fbtn" data-act="mark-sent" data-id="${esc(p.id)}" data-count="${msgCnt}">🔕 清红点(${unsent})</button>`:''}
@@ -1921,11 +2156,23 @@ async function codexAction(btn){
       setMsg('已标记为已同步给 AI（红点已清零）');
       await codexStatus(); return;
     }
+    if(act==='launch-ai'){
+      await launchProjectAI(id, btn.dataset.target||'', btn); return;
+    }
+    if(act==='copy-start' || act==='copy-resume' || act==='copy-gap'){
+      const pChk=((S.lastCodexStatus&&S.lastCodexStatus.projects)||[]).find(x=>x.id===id)||null;
+      if(pChk && pChk.archived){
+        const okOld=confirm(
+          `⚠️ 注意：【#${String(pChk.order_no||0).padStart(2,'0')} ${pChk.alias_note||pChk.name}】是已归档的历史旧单（最新消息 ${pChk.latest_msg_time||'较早'}）。\n\n确认不是点错同名/同价新单，仍要复制该旧单指令吗？`
+        );
+        if(!okOld) return;
+      }
+    }
     if(act==='copy-start'){
       await quickSyncThenCopy(btn, CODEX_START_PROMPT, '开工指令', {warnMissing:true}); return;
     }
     if(act==='copy-resume'){
-      await quickSyncThenCopy(btn, CODEX_RESUME_PROMPT, '续改口令'); return;
+      await quickSyncThenCopy(btn, CODEX_RESUME_PROMPT, '续改口令', {compactAnchor:true}); return;
     }
     if(act==='copy-gap'){
       const proj=((S.lastCodexStatus&&S.lastCodexStatus.projects)||[]).find(x=>x.id===id)||{};
@@ -1935,10 +2182,10 @@ async function codexAction(btn){
         ? items.map((u,i)=>`  ${i+1}. [${u.time}] ${u.sender}：${u.body}${u.atts&&u.atts.length?'（附件 '+u.atts.join('、')+'）':''}`).join('\n')
         : '  （请对比 000_最新变化.md 与 000_chat.md 末尾新增客户消息）';
       const cov=fr.covered_short||'上一版成品';
-      const gapHeader=`【增量补齐缺口】当前 交付给客户/ 成品仅覆盖到 ${cov}，此后客户又新增了 ${fr.uncovered_count||items.length} 条要求（含 ${fr.uncovered_images||0} 张新图）：\n`
+      const gapHeader=`【增量补齐缺口】当前 交付给客户/ 成品仅覆盖到 ${cov}，此后客户又新增了 ${fr.uncovered_count||items.length} 条要求（含 ${fr.uncovered_images||0} 个新附件）：\n`
         + gapLines + '\n'
         + '请仅针对以上新增要求做精准增量补齐，绝不推翻已合格部分。\n\n';
-      await quickSyncThenCopy(btn, gapHeader + CODEX_RESUME_PROMPT, '补齐缺口口令'); return;
+      await quickSyncThenCopy(btn, gapHeader + CODEX_RESUME_PROMPT, '补齐缺口口令', {compactAnchor:true}); return;
     }
     if(act==='watermark-preview'){
       const defText='样稿预览 · 仅限核对 · 定稿交付无水印原图';
@@ -1955,27 +2202,79 @@ async function codexAction(btn){
       return;
     }
     if(act==='unlock-final'){
-      const pName=btn.dataset.name||'本单';
       const stg=btn.dataset.stage||'';
-      const desc=btn.dataset.desc||'终稿文件';
-      const okUnlock=confirm(
-        `确认客户已满意定稿，现在解锁【${pName}】的保险库终稿（${desc}）吗？\n\n`
-        + `将安全复制到 交付给客户/${stg?stg+'_终稿无水印':'终稿无水印'}/ 并自动清理 PNG 元数据、打开文件夹并自动复制发群话术（原保险库保留不动）。`
-      );
-      if(!okUnlock) return;
-      setMsg('正在从保险库解锁无水印终稿并复检元数据…');
-      const r=await api('/api/codex/unlock-final',{id,stage:stg,open_explorer:true},30000);
+      const wasUnlocked=btn.dataset.unlocked==='1';
+      setMsg(wasUnlocked?'正在打开无水印终稿目录并复制发货话术…':'正在自动整理无水印终稿并复制发货话术…');
+      const r=await api('/api/codex/unlock-final',{id,stage:stg,open_explorer:true,open_only_if_unlocked:true},30000);
       if(r && r.reply_text){
         try{ await writeClipboard(r.reply_text); }catch(_){}
       }
-      setMsg(`🔓 终稿已解锁（${r.images} 张无水印图 + ${r.models} 个成品文件）-> 交付给客户/${r.out_subdir}/ · 发群话术已自动复制`);
+      setMsg(`📦 已打开无水印终稿（${r.images} 张无水印图 + ${r.models} 个成品文件 -> 交付给客户/${r.out_subdir}/）· 发货话术已复制`);
       await codexStatus(true); return;
     }
-    if(act==='copy-draft-reply'){
-      const r=await api('/api/codex/draft-reply',{id},5000);
-      await writeClipboard(r.text||'');
-      setMsg(`💬 已复制 ${r.count||0} 条 0 豆包味发群短气泡，直接去企微粘贴发送即可`);
+    if(act==='open-vault'){
+      const stg=btn.dataset.stage||'';
+      const copyRep=btn.dataset.copyReply==='1';
+      const r=await api('/api/codex/open-vault',{id,stage:stg},8000);
+      if(copyRep && r && r.reply_text){
+        try{ await writeClipboard(r.reply_text); }catch(_){}
+        setMsg(`📦 已打开无水印终稿目录（${r.images||0}图+${r.models||0}成品）· 发货话术已复制`);
+      }else{
+        setMsg(`📦 已打开无水印终稿目录：${r&&r.folder?r.folder:''}`);
+      }
       return;
+    }
+    if(act==='merge-cs-dm'){
+      const acc=btn.dataset.acc||'', cid=btn.dataset.cid||'';
+      const mid=Number(btn.dataset.mid||0), csLbl=btn.dataset.cs||'客服';
+      const origTxt=btn.textContent;
+      btn.disabled=true; btn.textContent='并入中…';
+      try{
+        const r=await api('/api/codex/merge-cs-dm',{id,account:acc,cid,mid},30000);
+        setMsg(`✅ 已将客服(${csLbl})最新 ${r.merged_count||1} 条私聊精准并入本单，并已自动重锁防串单`);
+        await codexStatus(true);
+      }finally{
+        btn.disabled=false; btn.textContent=origTxt;
+      }
+      return;
+    }
+    if(act==='copy-draft-reply' || act==='copy-progress-reply'){
+      const trk = act==='copy-progress-reply' ? 'progress' : 'auto';
+      const r=await api('/api/codex/draft-reply',{id,track:trk},5000);
+      if(r && r.locked_by_cooling){
+        setMsg(r.error||'样稿仍在冷却期，已锁定带图配文防误发', true);
+        return;
+      }
+      await writeClipboard(r.text||'');
+      const trkLbl = r.track==='progress' ? '【轨道A·纯文字稳客话术（0提图词）】' : '【轨道B·交稿配文】';
+      setMsg(`💬 已复制 ${r.count||0} 条${trkLbl}，直接去企微粘贴即可`);
+      return;
+    }
+    if(act==='deliver-bundle'){
+      const r=await api('/api/codex/deliver-bundle',{id,force:false,open_explorer:true},10000);
+      if(r && r.locked_by_cooling){
+        if(!confirm(`${r.error}\n\n确认要忽略拟人工时冷却窗，现在就提前开图并复制配文吗？`)) return;
+        const r2=await api('/api/codex/deliver-bundle',{id,force:true,open_explorer:true},10000);
+        await writeClipboard(r2.text||'');
+        setMsg(`🚀 已打开水印样稿目录（${r2.image_count||0}张图）并复制交稿配文，去企微拖图+粘贴即可同秒发出`);
+        await codexStatus(true); return;
+      }
+      await writeClipboard(r.text||'');
+      setMsg(`🚀 已打开水印样稿目录（${r.image_count||0}张图）并复制轨道 B 交稿配文，去企微拖图+粘贴即可同秒发出`);
+      await codexStatus(true); return;
+    }
+    if(act==='set-pacing'){
+      const tier=btn.dataset.tier||'';
+      const sendNow=btn.dataset.now==='1';
+      if(sendNow && !confirm('确认跳过拟人工时冷却窗，立即解锁本单为「🟢 到点发图」？')) return;
+      const r=await api('/api/codex/set-pacing',{id,tier,send_now:sendNow},8000);
+      const pm=btn.closest('details.pacemenu');
+      if(pm) pm.open=false;
+      const pc=(r&&r.pacing)||{};
+      setMsg(sendNow
+        ? '⚡ 已提前解锁发图，点绿色「🚀 开图+复制配文」即可同秒发群'
+        : `⏱️ 已切为「${pc.tier_label||tier}档」· 预计 ${pc.target_send_hhmm||'稍后'} 发图（剩 ${pc.remaining_minutes||0} 分钟）`);
+      await codexStatus(true); return;
     }
     if(act==='mark-delivered'){
       const r=await api('/api/codex/mark-delivered',{id},10000);
@@ -2375,13 +2674,26 @@ async function editAccountAlias(aid, currentName){
     setMsg('企业名称已更新为：'+(r.corp_name||aid));
   }catch(e){ setMsg('修改企业名称失败：'+e.message, true); }
 }
+async function retireAccount(aid, label){
+  if(!confirm(`确认将「${label||aid}」从当前企业列表中移出吗？\n（绝不删本地企微聊天记录；后续在企微重新登录该企业并收发消息时会自动重新加上）`)) return;
+  try{
+    const r=await api('/api/account/retire',{account:aid},10000);
+    if(r && r.status) renderAccounts(r.status);
+    if(S.corpFilter===String(aid)){
+      S.corpFilter='';
+      try{ localStorage.setItem('wecomCorpFilter',''); }catch(e){}
+    }
+    try{ const cv=await api('/api/conversations'); mergeConversationsState(cv,{allowEmpty:true}); }catch(e){}
+    setMsg(`已移出旧企业：${label||aid}`);
+  }catch(e){ setMsg('移出企业失败：'+e.message, true); }
+}
 function renderAccounts(st){
   const list=st.accounts||[];
   S.accounts=list;
   const syncOn=list.filter(a=>a.sync_enabled!==false).length;
   const sumEl=$('#acctSyncSummary');
   if(sumEl){
-    sumEl.textContent=`⚡ 当前开启同步：${syncOn} / ${list.length} 家企业（关闭的企业零后台读盘）`;
+    sumEl.textContent=`⚡ 当前显示 ${list.length} 家活跃企业（开启同步 ${syncOn} 家 · 企微新加入企业会自动接入）`;
   }
   const acctEl=$('#acct');
   if(acctEl){
@@ -2397,6 +2709,7 @@ function renderAccounts(st){
           ${ap>0?`<span class="tag ok" title="当前有 ${ap} 个运行中的 AI 在办项目">🔥 ${ap} 个在办</span>`:''}
           <span class="tag ${a.source && a.source!=='宿主机'?'ok':''}">${esc(a.source||'宿主机')}</span>
           <button type="button" class="acct-sync-btn ${on?'':'off'}" data-toggle-sync="${esc(a.id)}" data-next="${on?'0':'1'}" title="${on?'点击暂停该企业后台自动同步以防卡顿':'点击开启该企业后台自动同步'}">${on?'🟢 自动同步中':'⏸ 已暂停同步'}</button>
+          ${ap===0?`<button type="button" class="fbtn" data-retire-acc="${esc(a.id)}" data-retire-name="${esc(a.corp_name||a.id)}" title="已退出该企业时点此移出列表（不删本地记录）">移出</button>`:''}
         </div>
         <div class="acct-meta"><span class="mono">${esc(a.id)}</span> · ${a.conversations} 个会话 · ${a.db_mb} MB · 最后写入 ${esc(a.last_write||'—')}</div>
         ${a.source && a.source!=='宿主机'?`<div class="acct-meta" style="color:#1d4ed8">📦 ${esc(a.source_root||a.source)}</div>`:''}
@@ -2409,6 +2722,9 @@ function renderAccounts(st){
       }));
       Array.from(acctEl.querySelectorAll('[data-edit-alias]')).forEach(btn=>btn.addEventListener('click',()=>{
         editAccountAlias(btn.dataset.editAlias, btn.dataset.curName||'');
+      }));
+      Array.from(acctEl.querySelectorAll('[data-retire-acc]')).forEach(btn=>btn.addEventListener('click',()=>{
+        retireAccount(btn.dataset.retireAcc, btn.dataset.retireName||'');
       }));
     }
   }
@@ -3173,7 +3489,9 @@ if($('#btnSaveAutoSettings')){
     try{
       const patch={
         auto_discover_new_groups: !!($('#autoDiscoverChk')&&$('#autoDiscoverChk').checked),
+        auto_onboard_on_remark: !!($('#autoOnboardRemarkChk')&&$('#autoOnboardRemarkChk').checked),
         auto_discover_today_only: !!($('#autoTodayOnlyChk')&&$('#autoTodayOnlyChk').checked),
+        auto_human_pacing_enabled: !!($('#autoPacingChk')&&$('#autoPacingChk').checked),
         auto_discover_max_members: Number(($('#autoMaxMembers')&&$('#autoMaxMembers').value)||15),
         auto_watermark_on_drop: !!($('#autoWatermarkChk')&&$('#autoWatermarkChk').checked),
         auto_align_on_boss_send: !!($('#autoAlignChk')&&$('#autoAlignChk').checked),
